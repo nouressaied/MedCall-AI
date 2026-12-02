@@ -1,0 +1,1 @@
+"""MedCall React API adapter."""

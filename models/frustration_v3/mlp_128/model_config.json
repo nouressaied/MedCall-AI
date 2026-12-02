@@ -1,0 +1,8 @@
+{
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "embedding_dim": 384,
+  "hidden": 128,
+  "dropout": 0.2,
+  "best_epoch": 26,
+  "seed": 42
+}

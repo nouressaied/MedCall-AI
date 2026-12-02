@@ -1,0 +1,69 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# React
+node_modules/
+dist/
+.vite/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Sauvegardes
+backups/
+*.bak*
+app_backup*.py
+
+# Bases de données et données sensibles
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+data/logs/
+data/audio/
+.wp6_test_results/
+
+# Poids des modèles
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Archives
+*.zip
+
+# IDE et système
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Confidentialite - verification avant publication
+/evaluation/
+/results/
+/data/
+*.wav
+*.mp3
+*.m4a
+*.log
+*.pem
+*.key
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+
+# Anciennes versions du code
+*_backup*.py
+

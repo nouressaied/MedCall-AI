@@ -1,0 +1,50 @@
+{
+  "reception": {
+    "title": "Accueil médical moderne",
+    "source": "https://commons.wikimedia.org/wiki/File:Modern_reception_area_with_sleek_design.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Modern_reception_area_with_sleek_design.jpg/960px-Modern_reception_area_with_sleek_design.jpg",
+    "author": "Shixart1985",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "irm": {
+    "title": "Appareil IRM",
+    "source": "https://commons.wikimedia.org/wiki/File:An_MRI_scanner.JPG",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/An_MRI_scanner.JPG/960px-An_MRI_scanner.JPG",
+    "author": "Walter Davies",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "scanner": {
+    "title": "Scanner CT",
+    "source": "https://commons.wikimedia.org/wiki/File:Siemens_Somatom_CT_scanner.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Siemens_Somatom_CT_scanner.jpg/960px-Siemens_Somatom_CT_scanner.jpg",
+    "author": "Sarah Sol / USDA Rural Development",
+    "license": "Domaine public",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "radio": {
+    "title": "Salle de radiographie",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_radiography_Machine_08.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Digital_radiography_Machine_08.jpg/960px-Digital_radiography_Machine_08.jpg",
+    "author": "أمين",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "echo": {
+    "title": "Échographe en salle de consultation",
+    "source": "https://commons.wikimedia.org/wiki/File:Medical_examination_room_with_ultrasound_equipment.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Medical_examination_room_with_ultrasound_equipment.jpg/960px-Medical_examination_room_with_ultrasound_equipment.jpg",
+    "author": "Shixart1985",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "assistant": {
+    "title": "Assistance téléphonique médicale",
+    "source": "https://commons.wikimedia.org/wiki/File:Health_professional_answers_questions.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Health_professional_answers_questions.jpg/960px-Health_professional_answers_questions.jpg",
+    "author": "Bill Branson / National Cancer Institute",
+    "license": "Domaine public",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  }
+}

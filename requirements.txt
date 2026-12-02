@@ -1,0 +1,56 @@
+
+# ==================================================
+# MedCall-AI — Python Dependencies
+# Deep Learning, NLP, Audio, RAG & FastAPI
+# ==================================================
+
+# --- Deep Learning ---
+torch==2.15.0
+transformers==5.23.0
+sentence-transformers==6.3.0
+scikit-learn==1.9.1
+safetensors==0.8.0
+
+# --- Speech-to-Text (WP2) ---
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+onnxruntime==1.32.0
+av==18.0.0
+
+# --- Translation & NLP ---
+sentencepiece==0.2.3
+sacremoses==0.2.0
+tokenizers==0.23.3
+huggingface-hub==2.4.0
+RapidFuzz==3.14.6
+
+# --- Audio & Text-to-Speech ---
+sounddevice==0.5.6
+soundfile==0.14.0
+pyttsx3==2.99; platform_system == "Windows"
+comtypes==1.5.0; platform_system == "Windows"
+pywin32==312; platform_system == "Windows"
+
+# --- Data Processing ---
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+joblib==1.6.0
+
+# --- Backend REST API ---
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.3
+itsdangerous==2.2.0
+
+# --- RAG & External Communication ---
+requests==2.34.2
+
+# --- Evaluation ---
+jiwer==4.0.0
+tqdm==4.70.1
+
+# --- Configuration & Utilities ---
+tzdata==2026.6
+PyYAML==6.0.3
