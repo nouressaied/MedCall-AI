@@ -192,6 +192,19 @@ def confirmer_temporel(
             session["_wp2_temporal_confirmed"] = False
             return core(text, session)
         if state == "EXAM_CONFIRMED":
+            from src.agent.conversation_v3 import offered_weekday_reply, current_offered_days
+            canonical_day = offered_weekday_reply(text) if current_offered_days(session.get('booking')) else None
+            if v4_enabled() and canonical_day is not None:
+                # Read-only search; retain confirmation for explicit low STT confidence.
+                day = canonical_day.split()[0]
+                scores_present = any(normaliser(w.get('word', '')) == day for w in session.get('_wp2_stt_words', []) if isinstance(w, dict))
+                if from_audio and scores_present and not jour_fiable(day, session):
+                    session[KEY] = {'text': canonical_day, 'day': day,
+                        'period': temporal_info(canonical_day)['period'], 'attempts': 0}
+                    session['_wp7_status'] = 'TEMPORAL_CONFIRMATION_REQUIRED'
+                    return prompt_confirmation(session[KEY])
+                session.pop(KEY, None)
+                return core(canonical_day, session)
             if v4_enabled() and getattr(session.get('booking'), '_offered_days', ()) and re.fullmatch(r"(?:(?:je prefere|je voudrais|je choisis|je veux) )?(?:le )?(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: (?:(?:l )?apres midi|(?:le )?matin|a \d{1,2} (?:h|heures?)(?: \d{1,2})?))?", t):
                 session.pop(KEY, None)
                 return core(text, session)

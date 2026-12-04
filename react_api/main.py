@@ -178,6 +178,9 @@ def finish_call(sid: str, body: FinishCall):
         return {'answer': text, 'reply_id': reply(c, text)}
 
 def name_expected(session):
+    from src.agent.preexam_safety import pending
+    if pending(session):
+        return False
     if (session.get('_wp7') or {}).get('phase') not in (None, 'ACTIVE'):
         return False
     flow = session.get('_existing_v4')
@@ -235,7 +238,11 @@ def turn(sid:str, body:Turn):
         try:
             if stt is not None:
                 if text and text!=stt.get('transcription'):
-                    stt=dict(stt,transcription_corrigee=text,words=[])
+                    from src.agent.confirmation import normaliser
+                    if normaliser(text) == normaliser(stt.get('transcription', '')):
+                        stt = dict(stt, transcription_corrigee=text)
+                    else:
+                        stt = dict(stt, transcription_corrigee=text, words=[])
                 answer=core.traiter_resultat_stt(stt,s)
             else:
                 if name_entry: s['_wp7_typed_name'] = True

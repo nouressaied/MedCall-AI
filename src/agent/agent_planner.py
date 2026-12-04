@@ -260,7 +260,7 @@ class CentralAgentPlanner:
         return json.loads(raw)
 
     def plan(self, message, route, *, booking_state="IDLE", llm_used=0,
-             call_llm=True, slots_available=0):
+             call_llm=True, slots_available=0, days_available=0):
         """Un essai LLM max, jamais de données patient dans les logs/JSON retournés.
 
         Contraintes produites par Llama = indices UNIQUEMENT : la source de vérité
@@ -297,7 +297,7 @@ class CentralAgentPlanner:
         if os.getenv("MEDCALL_BOOKING_FAST_PATH", "0") == "1" and route == "NEW_APPOINTMENT":
             from src.agent.conversation_v3 import simple_calendar_reply
             from src.agent.confirmation import normaliser
-            if (booking_state == "EXAM_CONFIRMED" and simple_calendar_reply(message, slots_available)) or (
+            if (booking_state == "EXAM_CONFIRMED" and simple_calendar_reply(message, slots_available, days_available)) or (
                 booking_state == "IDLE" and re.fullmatch(r"(?:bonjour )?je (?:voudrais|veux|souhaite) prendre (?:un |le )?rendez vous", normaliser(message))):
                 return AgentPlan(route, default, None, True, "SAFE_RULE_FAST_PATH", 0, {})
         calls = 1

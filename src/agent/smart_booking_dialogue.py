@@ -327,6 +327,54 @@ class SmartBookingDialogue(BookingDialogue):
         if correction_context(texte, self):
             return super().repondre(texte)
         from src.agent.conversation_v3 import split_exam_confirmation, week_preference, weekday_reference, norm, apply_week_preference, period_preference
+        from src.agent.conversation_v3 import calendar_text, day_ordinal, simple_calendar_reply, offered_weekday_reply, current_offered_days
+        # Resolve ranks only against days actually displayed for this exam.
+        # Read-only: the response names the chosen day before the patient chooses a slot.
+        if self.memoire.booking_state == 'EXAM_CONFIRMED' and self.memoire.exam_id:
+            days = current_offered_days(self)
+            canonical_day = offered_weekday_reply(texte) if days else None
+            if canonical_day is not None:
+                # Bind the chosen weekday to the actual dates offered for this exam.
+                from src.agent.conversation_v3 import DAYS
+                from src.agent.booking_dialogue import _extraire_heure_demandee
+                weekday, _, moment = canonical_day.partition(' ')
+                matches = [d for d in days if d.weekday() == DAYS.index(weekday) and d >= self._today_tunis()]
+                if len(matches) != 1:
+                    return self._rep('DATE_PREFERENCE_REQUIRED',
+                        'Ce jour ne figure pas de façon unique parmi les disponibilités proposées. Quel jour ou quelle date souhaitez-vous ?')
+                chosen = matches[0]
+                self._clear_relative_calendar()
+                self._relative_exam_id = self.memoire.exam_id
+                self.memoire._invalider_creneau()
+                self.memoire.date = self.preferences.date = chosen.isoformat()
+                # Keep the week scope so rejecting these slots still searches
+                # the remaining days of the same week (V4 behaviour).
+                self.memoire.time = _extraire_heure_demandee(canonical_day)
+                if self.memoire.time:
+                    self.preferences.periode = self.preferences.apres = self.preferences.avant = None
+                elif moment:
+                    self.preferences.update(moment)
+                self.creneaux_proposes.clear()
+                return self._rechercher()
+            index = day_ordinal(texte)
+            if days and index is not None:
+                if index >= len(days) or days[index] < self._today_tunis():
+                    return self._rep('DATE_PREFERENCE_REQUIRED', 'Ce jour ne figure pas parmi les disponibilités actuelles. Quel jour souhaitez-vous ?')
+                chosen = days[index]
+                self._clear_relative_calendar()
+                self._relative_exam_id = self.memoire.exam_id
+                self.memoire._invalider_creneau()
+                self.memoire.date = self.preferences.date = chosen.isoformat()
+                self.memoire.time = None
+                self.preferences.week_scope = None
+                self.creneaux_proposes.clear()
+                result = self._rechercher()
+                day_label = _date_orale(chosen.isoformat())
+                if day_label not in result['answer']:
+                    result['answer'] = 'Vous avez choisi le ' + day_label + '. ' + result['answer']
+                return result
+            if calendar_text(texte) != norm(texte) and simple_calendar_reply(texte, len(self.creneaux_proposes), len(days)):
+                texte = calendar_text(texte)
         # Narrow an already selected date by period, without dropping the patient name.
         period = period_preference(texte)
         if (period and self.memoire.booking_state == 'EXAM_CONFIRMED'
@@ -540,6 +588,7 @@ class SmartBookingDialogue(BookingDialogue):
                     if result.get('slots'):
                         days.append(day)
                 day += timedelta(days=1)
+            self._relative_exam_id = self.memoire.exam_id
             self._offered_days = self._last_shown_days = tuple(days)
             self.memoire.time = None
             self.memoire.slot_id = None

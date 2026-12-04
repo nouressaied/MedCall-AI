@@ -12,9 +12,44 @@ EXCLUSIONS = rf'(?:sauf|excepte|hormis) (?:le )?{DAY}(?:(?: et | ou | )(?:le )?{
 PERIOD = r'(?:le matin|matin|l apres midi|apres midi)'
 
 
+def calendar_text(text):
+    """Remove only trailing conventional politeness, not substantive clauses."""
+    return re.sub(r"(?: (?:s il vous plait|s il te plait|si c est possible|si possible|merci))+$", "", norm(text))
+
+
+def offered_weekday_reply(text):
+    """A complete affirmative weekday preference, not an arbitrary keyword hit.
+
+    The caller must bind this to the current offered calendar, never infer a
+    date from a bare weekday alone. No negation, alternatives or mixed requests.
+    """
+    t = calendar_text(text)
+    prefix = r"(?:(?:oui|d accord|tres bien) )?(?:(?:je (?:prefere|choisis|prends|veux|voudrais|souhaite)(?: venir)?|j ai dit|je voulais dire|plutot|si possible|si c est possible|pour moi|c est) )?"
+    suffix = r"(?: (?:parfait(?:e)?|tres bien|ideal(?:e)?|est parfait(?:e)?|est tres bien|est ideal(?:e)?|me convient(?: tres bien| parfaitement)?|me conviendrait|me va(?: tres bien| parfaitement)?|m arrange(?: tres bien)?|serait (?:parfait(?:e)?|ideal(?:e)?|tres bien)|c est (?:parfait|tres bien|bon)|ca me convient|ca m arrange|ca me va)(?: pour moi)?| pour moi)?"
+    moment = rf"(?:{PERIOD}|a (?:[01]?\d|2[0-3]) ?(?:h|heures?)(?: ?[0-5]\d)?)"
+    m = re.fullmatch(rf"{prefix}(?:le )?(?P<day>{DAY})(?: (?P<moment>{moment}))?{suffix}", t)
+    if not m:
+        return None
+    return m['day'] + (' ' + m['moment'] if m['moment'] else '')
+
+
+def current_offered_days(booking):
+    memory = getattr(booking, 'memoire', None)
+    if (getattr(memory, 'booking_state', None) != 'EXAM_CONFIRMED'
+            or not getattr(memory, 'exam_id', None)
+            or getattr(booking, '_relative_exam_id', None) != memory.exam_id):
+        return ()
+    return tuple(getattr(booking, '_offered_days', ()) or ())
+
+
+def day_ordinal(text):
+    m = re.fullmatch(r"(?:je (?:choisis|prends|prefere|veux|voudrais) )?(?:le |la )?(premier|premiere|deuxieme|second|seconde|troisieme|quatrieme|cinquieme|sixieme|septieme)(?: jour| date)?", calendar_text(text))
+    return {'premier':0,'premiere':0,'deuxieme':1,'second':1,'seconde':1,'troisieme':2,'quatrieme':3,'cinquieme':4,'sixieme':5,'septieme':6}[m[1]] if m else None
+
+
 def _week_text(text):
-    t = norm(text)
-    t = re.sub(r'^(?:(?:je prefere|je voudrais(?: venir)?|je souhaite(?: venir)?|je veux(?: venir)?|tu veux|si possible|si c est possible|plutot) |(?:donne moi|donnez moi|propose moi|proposez moi|quels sont) (?:les )?(?:creneaux|jours|horaires)(?: disponibles)? )', '', t, count=1)
+    t = calendar_text(text)
+    t = re.sub(r'^(?:(?:je prefere|je voudrais(?: venir)?|je souhaite(?: venir)?|je veux(?: venir)?|je vais(?: venir)?|tu veux|si possible|si c est possible|plutot) |(?:donne moi|donnez moi|propose moi|proposez moi|quels sont) (?:les )?(?:creneaux|jours|horaires)(?: disponibles)? )', '', t, count=1)
     return t
 
 
@@ -131,6 +166,11 @@ def new_booking_abandon(text):
     t = norm(text)
     if abandon(text):
         return True
+    # Full utterance, only an unconfirmed request; no existing appointment target.
+    if re.fullmatch(r"(?:non )?(?:finalement )?j ai change d avis (?:annulez|annule|abandonnez|j annule|je veux annuler|je souhaite annuler) (?:ma|cette|la) demande(?: merci| s il vous plait)?", t):
+        return True
+    if re.fullmatch(r"(?:non )?(?:finalement )?(?:(?:(?:je (?:veux|souhaite|voudrais|prefere) )?(?:annuler|abandonner)|annulez|annule|abandonnez|j annule) (?:ma|cette|la) demande(?: j ai change d avis)?|je ne souhaite plus reserver|je ne veux plus reserver)(?: merci| s il vous plait)?", t):
+        return True
     return bool(re.fullmatch(r"(?:non(?: non)? )?(?:(?:je (?:veux|souhaite|prefere|voudrais) )?(?:annuler|abandonner)|annulez|abandonnez|j annule|je renonce|je laisse tomber)(?: (?:ma demande|cette demande|la demande|tout))?(?: merci| s il vous plait)?", t))
 
 
@@ -226,11 +266,13 @@ def keyboard_name_request(text):
     return norm(text) in {'saisis au clavier', 'saisir au clavier', 'je veux saisir au clavier', 'je vais saisir au clavier', 'je souhaite saisir mon nom au clavier'}
 
 
-def simple_calendar_reply(text, slots_available=0):
+def simple_calendar_reply(text, slots_available=0, days_available=0):
     """Complete calendar-only grammar. Does not authorize writes or infer dates."""
     from src.agent.availability_followup import parse_availability_followup
-    t = norm(text)
-    if week_preference(text) or period_preference(text) or parse_availability_followup(text):
+    t = calendar_text(text)
+    if days_available and (day_ordinal(text) is not None or offered_weekday_reply(text) is not None):
+        return True
+    if week_preference(t) or period_preference(t) or parse_availability_followup(t):
         return True
     if re.fullmatch(rf"(?:(?:je prefere|je voudrais|je choisis|je veux) )?(?:le )?(?:{DAY}(?: prochain(?:e)?| (?:le )?\d{{1,2}} {MONTH}(?: \d{{4}})?)?|\d{{1,2}} {MONTH}(?: \d{{4}})?|demain|apres demain)(?: a (?:[01]?\d|2[0-3]) ?(?:h|heures?)(?: ?[0-5]\d)?| {PERIOD})?", t):
         return True

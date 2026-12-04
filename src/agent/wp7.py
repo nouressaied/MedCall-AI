@@ -73,7 +73,7 @@ def log(session, event, reason, started, score=None):
     confidence=session.get("_wp7_confidence")
     record={"session_id":st["id"],"timestamp":datetime.now(timezone.utc).isoformat(),
             "event":event,"reason":reason,"route":route if route in ROUTES else None,
-            "status":status if status in AMBIGUOUS or status in {"EXAM_TO_CONFIRM","SLOTS_PROPOSED","CONFIRMED","DATE_PREFERENCE_REQUIRED","AWAITING_CONFIRMATION"} else None,
+            "status":status if status in AMBIGUOUS or status in {"EXAM_TO_CONFIRM","SLOTS_PROPOSED","CONFIRMED","DATE_PREFERENCE_REQUIRED","AWAITING_CONFIRMATION","PREEXAM_SAFETY_REQUIRED","PREEXAM_SCRIPT_COMPLETED"} else None,
             "exam_id":exam if isinstance(exam,str) and re.fullmatch(r"EX[0-9]{3,6}",exam) else None,
             "intent_confidence":round(float(confidence),4) if isinstance(confidence,(int,float)) and 0<=confidence<=1 else None,
             "frustration_score":round(float(score),4) if isinstance(score,(int,float)) else None,
@@ -86,6 +86,7 @@ def log(session, event, reason, started, score=None):
         print("[WP7] AUDIT_WRITE_FAILED")
 
 def clear_pending(session):
+    session.pop("_preexam_safety", None)
     # MEDCALL_WP2_CLEAR_TEMPORAL_PENDING
     session.pop("_wp2_temporal_pending", None)
     # The wrapper blocks further actions even if booking memory remains.
@@ -114,6 +115,9 @@ def audio_failure(session):
         return "Le transfert est déjà simulé. Commencez une nouvelle conversation pour reprendre."
     st["audio_failures"]+=1
     if st["audio_failures"]>=LIMIT:
+        from src.agent.preexam_safety import pending as preexam_pending
+        if preexam_pending(session):
+            return transfer(session,"PREEXAM_AUDIO_UNCERTAIN",start)
         st["phase"] = "OFFERED"
         st["audio_failures"] = 0
         session.pop("_wp2_temporal_pending", None)
@@ -193,8 +197,9 @@ def is_business_confirmation(text, session):
         if booking_state == "EXAM_TO_CONFIRM" and split_exam_confirmation(text):
             return True
         if booking_state == "EXAM_CONFIRMED":
-            from src.agent.conversation_v3 import simple_calendar_reply
-            if simple_calendar_reply(text, len(getattr(booking, "creneaux_proposes", []) or [])):
+            from src.agent.conversation_v3 import simple_calendar_reply, current_offered_days
+            if simple_calendar_reply(text, len(getattr(booking, "creneaux_proposes", []) or []),
+                                     len(current_offered_days(booking))):
                 return True
         if (booking_state in {"EXAM_TO_CONFIRM", "EXAM_CONFIRMED", "SLOT_SELECTED", "AWAITING_CONFIRMATION"}
                 or session.get("booking_clarification_pending")) and abandon(text):
@@ -297,8 +302,40 @@ def turn(text,session,core,predict,security):
             answer = core(text, session)
         except Exception:
             return transfer(session, "TECHNICAL_FAILURE", start)
+        session.pop("_preexam_safety", None)
         log(session, "CONTINUE", "PENDING_REQUEST_ABANDONED", start)
         return answer
+    # Fixed pre-exam script: security, explicit human requests, and abandonment
+    # have already won. A negative answer is consumed only by this script.
+    from src.agent import preexam_safety as preexam
+    if preexam.enabled(session):
+        d, m = preexam.current(session)
+        if d is None:
+            session.pop(preexam.KEY, None)
+        elif not preexam.matching(session):
+            st["phase"] = "ACTIVE"
+            answer = preexam.begin(session)
+            log(session, "CONTINUE", "PREEXAM_SCRIPT_REQUIRED", start)
+            return answer
+        elif preexam.pending(session):
+            try:
+                result = predict(text)
+                session["_wp5_last"] = result
+                score = result.get("frustration_score")
+            except Exception:
+                return transfer(session, "FRUSTRATION_DETECTOR_FAILURE", start)
+            if not preexam.negative(text, session):
+                retry = preexam.retry_uncertain_negative(text, session)
+                if retry is not None:
+                    log(session, "CLARIFY", "PREEXAM_NEGATIVE_RETRY", start, score)
+                    return retry
+                return transfer(session, "PREEXAM_POSITIVE_OR_UNCERTAIN", start, score)
+            answer = preexam.accept_negative(session)
+            log(session, "CONTINUE", "PREEXAM_SCRIPT_COMPLETED" if preexam.passed(session) else "PREEXAM_SCRIPT_REQUIRED", start, score)
+            return answer
+        original_core = core
+        def core(message, context):
+            return preexam.after_core(context, original_core(message, context))
     # Explicit correction of a pending name, never a database write.
     from src.agent.conversation_v3 import correction_context, correction_target, uncertain_recap, name_retry
     from src.agent.corrections_v7 import FIELDS
@@ -338,7 +375,11 @@ def turn(text,session,core,predict,security):
         return "Bien sûr. Redonnez-moi votre nom et prénom, ou saisissez-les au clavier."
     if st["phase"]=="OFFERED":
         flow = session.get('_existing_v4') or {}
-        if (flow.get('step') in {'CONFIRM_CANCEL', 'CONFIRM_MOVE'}
+        from src.agent.conversation_v3 import current_offered_days, offered_weekday_reply
+        calendar_resume = (not flow and not session.get('cancellation')
+                           and current_offered_days(session.get('booking'))
+                           and offered_weekday_reply(text) is not None)
+        if ((flow.get('step') in {'CONFIRM_CANCEL', 'CONFIRM_MOVE'} or calendar_resume)
                 and transfer_decision(t) == 'UNKNOWN' and is_business_confirmation(text, session)):
             st['phase'] = 'ACTIVE'
             log(session, 'RESUME', 'EXPLICIT_BUSINESS_CONFIRMATION', start)
@@ -432,5 +473,5 @@ def turn(text,session,core,predict,security):
     else:
         st["ambiguities"]=0
         st["clarification_pending"]=False
-    log(session,"CONTINUE","NORMAL_TURN",start,score)
+    log(session,"CONTINUE","PREEXAM_SCRIPT_REQUIRED" if session.get("_wp7_status") == "PREEXAM_SAFETY_REQUIRED" else "NORMAL_TURN",start,score)
     return answer

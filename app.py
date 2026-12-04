@@ -673,6 +673,7 @@ def nouvelle_session():
     # La reservation reelle ecrit dans la base selectionnee au demarrage.
     return {
         "booking": nouveau_dialogue(),
+        "_preexam_enabled": True,
         "dernier_module": None,
         "dernier_examen": None,
         "pending_doctor_question": None,
@@ -1032,9 +1033,18 @@ def _traiter_interruption_reservation(texte, session):
 def _repondre_booking_avec_trace(dialogue, texte, session=None):
     """Le WP6 planifie, valide, exécute, puis observe la transition métier."""
     etat = dialogue.memoire.booking_state
+    # Second barrier at the business tool boundary: a final confirmation
+    # cannot reach the booking executor without the fixed script for this exam.
+    from src.agent import preexam_safety as preexam
+    if preexam.enabled(session) and etat == "AWAITING_CONFIRMATION" and not preexam.passed(session, dialogue):
+        if preexam.current(session)[0] is not dialogue:
+            raise RuntimeError("PREEXAM_CONTEXT_MISMATCH")
+        answer = preexam.question(session) if preexam.pending(session) else preexam.begin(session)
+        return {"status": "PREEXAM_SAFETY_REQUIRED", "answer": answer}
     creneaux = len(getattr(dialogue, "creneaux_proposes", []) or [])
     plan = _CENTRAL_WP6.plan(
-        texte, "NEW_APPOINTMENT", booking_state=etat, slots_available=creneaux)
+        texte, "NEW_APPOINTMENT", booking_state=etat, slots_available=creneaux,
+        days_available=len(getattr(dialogue, "_offered_days", ()) or ()))
     print("[AGENT CENTRAL] appels:", plan.llm_calls)
     resultat, appels_wp4, trace = execute_booking_plan(
         plan, dialogue, texte, fallback=repondre_avec_secours_wp4)
@@ -1582,6 +1592,7 @@ def traiter_resultat_stt(resultat, session):
     try:
         texte = resultat.get("transcription", "")
         original = resultat.get("transcription_originale", texte)
+        session["_preexam_original_transcript"] = original
         correction = (resultat.get("transcription_corrigee") or "").strip()
         accepte = resultat.get("status") == "ACCEPT"
 
@@ -1605,6 +1616,7 @@ def traiter_resultat_stt(resultat, session):
     finally:
         session.pop("_wp2_from_audio", None)
         session.pop("_wp2_stt_words", None)
+        session.pop("_preexam_original_transcript", None)
 
 
 
