@@ -1,0 +1,74 @@
+{
+  "clean": {
+    "n": 5,
+    "stt_attempted": 5,
+    "accepted": 5,
+    "rejected_acoustic": 0,
+    "repeat_stt": 0,
+    "wer_accepted": 0.04,
+    "false_accept_no_speech": 0
+  },
+  "quiet_minus_12db": {
+    "n": 5,
+    "stt_attempted": 5,
+    "accepted": 5,
+    "rejected_acoustic": 0,
+    "repeat_stt": 0,
+    "wer_accepted": 0.04,
+    "false_accept_no_speech": 0
+  },
+  "noise_15db": {
+    "n": 5,
+    "stt_attempted": 5,
+    "accepted": 5,
+    "rejected_acoustic": 0,
+    "repeat_stt": 0,
+    "wer_accepted": 0.04,
+    "false_accept_no_speech": 0
+  },
+  "noise_5db": {
+    "n": 5,
+    "stt_attempted": 0,
+    "accepted": 0,
+    "rejected_acoustic": 5,
+    "repeat_stt": 0,
+    "wer_accepted": null,
+    "false_accept_no_speech": 0
+  },
+  "noise_0db": {
+    "n": 5,
+    "stt_attempted": 0,
+    "accepted": 0,
+    "rejected_acoustic": 5,
+    "repeat_stt": 0,
+    "wer_accepted": null,
+    "false_accept_no_speech": 0
+  },
+  "heavy_clipping": {
+    "n": 5,
+    "stt_attempted": 0,
+    "accepted": 0,
+    "rejected_acoustic": 5,
+    "repeat_stt": 0,
+    "wer_accepted": null,
+    "false_accept_no_speech": 0
+  },
+  "silence": {
+    "n": 1,
+    "stt_attempted": 0,
+    "accepted": 0,
+    "rejected_acoustic": 1,
+    "repeat_stt": 0,
+    "wer_accepted": null,
+    "false_accept_no_speech": 0
+  },
+  "noise_only": {
+    "n": 1,
+    "stt_attempted": 0,
+    "accepted": 0,
+    "rejected_acoustic": 1,
+    "repeat_stt": 0,
+    "wer_accepted": null,
+    "false_accept_no_speech": 0
+  }
+}

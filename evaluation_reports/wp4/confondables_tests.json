@@ -1,0 +1,632 @@
+{
+  "nb_groupes": 13,
+  "nb_tests_precis": 26,
+  "reussites_precises": 26,
+  "tests_precis": [
+    {
+      "question": "Je voudrais IRM de la cuisse droite.",
+      "attendu": "EX017",
+      "obtenu": "EX017",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX017"
+      ]
+    },
+    {
+      "question": "Je voudrais IRM des parties molles de la cuisse droite.",
+      "attendu": "EX117",
+      "obtenu": "EX117",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX117"
+      ]
+    },
+    {
+      "question": "Je voudrais IRM de la cuisse gauche.",
+      "attendu": "EX018",
+      "obtenu": "EX018",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX018"
+      ]
+    },
+    {
+      "question": "Je voudrais IRM des parties molles de la cuisse gauche.",
+      "attendu": "EX118",
+      "obtenu": "EX118",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX118"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du genou droit.",
+      "attendu": "EX021",
+      "obtenu": "EX021",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX021"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du genou droit en charge.",
+      "attendu": "EX184",
+      "obtenu": "EX184",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX184"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du genou gauche.",
+      "attendu": "EX022",
+      "obtenu": "EX022",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX022"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du genou gauche en charge.",
+      "attendu": "EX185",
+      "obtenu": "EX185",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX185"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du pied droit.",
+      "attendu": "EX035",
+      "obtenu": "EX035",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "pied",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX035"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du pied droit en charge.",
+      "attendu": "EX182",
+      "obtenu": "EX182",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "pied",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX182"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du pied gauche.",
+      "attendu": "EX036",
+      "obtenu": "EX036",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "pied",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX036"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du pied gauche en charge.",
+      "attendu": "EX183",
+      "obtenu": "EX183",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "pied",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX183"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie de la jambe droite.",
+      "attendu": "EX039",
+      "obtenu": "EX039",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "jambe",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX039"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du tibia-fibula droit.",
+      "attendu": "EX178",
+      "obtenu": "EX178",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "jambe",
+        "laterality": "droite"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX178"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie de la jambe gauche.",
+      "attendu": "EX040",
+      "obtenu": "EX040",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "jambe",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX040"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du tibia-fibula gauche.",
+      "attendu": "EX179",
+      "obtenu": "EX179",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "jambe",
+        "laterality": "gauche"
+      },
+      "reussi": true,
+      "candidats": [
+        "EX179"
+      ]
+    },
+    {
+      "question": "Je voudrais Scanner thoracique.",
+      "attendu": "EX079",
+      "obtenu": "EX079",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "thorax",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX079"
+      ]
+    },
+    {
+      "question": "Je voudrais Scanner thoracique haute résolution.",
+      "attendu": "EX135",
+      "obtenu": "EX135",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "thorax",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX135"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du bassin.",
+      "attendu": "EX084",
+      "obtenu": "EX084",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "bassin",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX084"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du bassin en charge.",
+      "attendu": "EX186",
+      "obtenu": "EX186",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "bassin",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX186"
+      ]
+    },
+    {
+      "question": "Je voudrais Scanner des voies urinaires sans injection.",
+      "attendu": "EX143",
+      "obtenu": "EX143",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "voies urinaires",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX143"
+      ]
+    },
+    {
+      "question": "Je voudrais Uroscanner.",
+      "attendu": "EX144",
+      "obtenu": "EX144",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "voies urinaires",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX144"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du rachis entier.",
+      "attendu": "EX158",
+      "obtenu": "EX158",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "rachis",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX158"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie de la scoliose.",
+      "attendu": "EX187",
+      "obtenu": "EX187",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "rachis",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX187"
+      ]
+    },
+    {
+      "question": "Je voudrais Radiographie du crâne.",
+      "attendu": "EX161",
+      "obtenu": "EX161",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "crâne",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX161"
+      ]
+    },
+    {
+      "question": "Je voudrais Téléradiographie du crâne de profil.",
+      "attendu": "EX166",
+      "obtenu": "EX166",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "crâne",
+        "laterality": null
+      },
+      "reussi": true,
+      "candidats": [
+        "EX166"
+      ]
+    }
+  ],
+  "formulations_exploratoires": [
+    {
+      "question": "Je voudrais une radio du genou droit.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "MULTIPLE_MATCHES",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "droite"
+      },
+      "reussi": null,
+      "candidats": [
+        "EX184",
+        "EX021"
+      ]
+    },
+    {
+      "question": "Je voudrais une radiographie du genou droit en charge.",
+      "attendu": null,
+      "obtenu": "EX184",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": "droite"
+      },
+      "reussi": null,
+      "candidats": [
+        "EX184"
+      ]
+    },
+    {
+      "question": "Je souhaite une IRM de la cuisse droite.",
+      "attendu": null,
+      "obtenu": "EX017",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "droite"
+      },
+      "reussi": null,
+      "candidats": [
+        "EX017"
+      ]
+    },
+    {
+      "question": "Je souhaite une IRM des parties molles de la cuisse droite.",
+      "attendu": null,
+      "obtenu": "EX117",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "cuisse",
+        "laterality": "droite"
+      },
+      "reussi": null,
+      "candidats": [
+        "EX117"
+      ]
+    },
+    {
+      "question": "Je voudrais un scanner thoracique.",
+      "attendu": null,
+      "obtenu": "EX079",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "thorax",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX079"
+      ]
+    },
+    {
+      "question": "Je voudrais un scanner thoracique haute résolution.",
+      "attendu": null,
+      "obtenu": "EX135",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "thorax",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX135"
+      ]
+    },
+    {
+      "question": "Je souhaite un scanner des voies urinaires.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "MULTIPLE_MATCHES",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "voies urinaires",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX143",
+        "EX144"
+      ]
+    },
+    {
+      "question": "Je voudrais un uroscanner.",
+      "attendu": null,
+      "obtenu": "EX144",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": "voies urinaires",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX144"
+      ]
+    },
+    {
+      "question": "Je voudrais une radiographie du rachis.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "MULTIPLE_MATCHES",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "rachis",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX158",
+        "EX187"
+      ]
+    },
+    {
+      "question": "Je voudrais une radiographie du bassin en charge.",
+      "attendu": null,
+      "obtenu": "EX186",
+      "statut": "PENDING_CONFIRMATION",
+      "raison": "UNIQUE_CATALOG_MATCH",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "bassin",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": [
+        "EX186"
+      ]
+    },
+    {
+      "question": "Je voudrais une radio du genou.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "LATERALITY_MISSING",
+      "entites": {
+        "modality": "Radiographie",
+        "anatomy": "genou",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": []
+    },
+    {
+      "question": "Je souhaite un scanner mais je ne sais pas lequel.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "ANATOMY_MISSING",
+      "entites": {
+        "modality": "Scanner",
+        "anatomy": null,
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": []
+    },
+    {
+      "question": "Je veux une IRM de la jambe.",
+      "attendu": null,
+      "obtenu": null,
+      "statut": "NEED_CLARIFICATION",
+      "raison": "LATERALITY_MISSING",
+      "entites": {
+        "modality": "IRM",
+        "anatomy": "jambe",
+        "laterality": null
+      },
+      "reussi": null,
+      "candidats": []
+    }
+  ],
+  "note": "Les formulations exploratoires ne sont pas notées automatiquement. Examiner leurs résultats pour décider des clarifications nécessaires.",
+  "mode": "READ_ONLY_NO_LLM_NO_SQLITE"
+}

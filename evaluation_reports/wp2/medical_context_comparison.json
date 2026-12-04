@@ -1,0 +1,29 @@
+[
+  {
+    "configuration": "V2_baseline",
+    "audio_count": 40,
+    "wer_percent": 4.26,
+    "cer_percent": 1.56,
+    "exact_percent": 77.5,
+    "accepted": 40,
+    "mean_latency_seconds": 4.8162
+  },
+  {
+    "configuration": "V3_prompt",
+    "audio_count": 40,
+    "wer_percent": 4.56,
+    "cer_percent": 1.67,
+    "exact_percent": 75.0,
+    "accepted": 40,
+    "mean_latency_seconds": 5.4663
+  },
+  {
+    "configuration": "V4_prompt_hotwords",
+    "audio_count": 40,
+    "wer_percent": 3.95,
+    "cer_percent": 1.56,
+    "exact_percent": 80.0,
+    "accepted": 40,
+    "mean_latency_seconds": 4.8611
+  }
+]

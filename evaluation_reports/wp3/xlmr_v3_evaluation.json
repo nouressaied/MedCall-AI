@@ -1,0 +1,151 @@
+{
+  "model": "xlmr_intents_v3",
+  "dataset": "data/intents_v2/test_independent.csv",
+  "evaluation_type": "NEURAL_CLASSIFIER_ONLY",
+  "train_size": 216,
+  "validation_size": 36,
+  "initial_test_size": 80,
+  "excluded_examples": [],
+  "test_size": 80,
+  "class_distribution": {
+    "GENERAL_INFO": 20,
+    "EXAM_INFO": 20,
+    "CHECK_AVAILABILITY": 20,
+    "BOOK_APPOINTMENT": 20
+  },
+  "correct": 74,
+  "accuracy": 0.925,
+  "precision_macro": 0.933300395256917,
+  "recall_macro": 0.925,
+  "f1_macro": 0.9245605815373257,
+  "classification_report": {
+    "GENERAL_INFO": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 20.0
+    },
+    "EXAM_INFO": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1-score": 0.9743589743589743,
+      "support": 20.0
+    },
+    "CHECK_AVAILABILITY": {
+      "precision": 0.8636363636363636,
+      "recall": 0.95,
+      "f1-score": 0.9047619047619048,
+      "support": 20.0
+    },
+    "BOOK_APPOINTMENT": {
+      "precision": 0.8695652173913043,
+      "recall": 1.0,
+      "f1-score": 0.9302325581395349,
+      "support": 20.0
+    },
+    "accuracy": 0.925,
+    "macro avg": {
+      "precision": 0.933300395256917,
+      "recall": 0.925,
+      "f1-score": 0.9245605815373257,
+      "support": 80.0
+    },
+    "weighted avg": {
+      "precision": 0.933300395256917,
+      "recall": 0.925,
+      "f1-score": 0.9245605815373257,
+      "support": 80.0
+    }
+  },
+  "labels": [
+    "GENERAL_INFO",
+    "EXAM_INFO",
+    "CHECK_AVAILABILITY",
+    "BOOK_APPOINTMENT"
+  ],
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      3,
+      1
+    ],
+    [
+      0,
+      19,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      19,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      20
+    ]
+  ],
+  "model_loading_seconds": 4.2276,
+  "mean_inference_seconds": 0.021063,
+  "errors": [
+    {
+      "id": 2,
+      "text": "Is the imaging center accessible by wheelchair?",
+      "expected": "GENERAL_INFO",
+      "predicted": "CHECK_AVAILABILITY",
+      "confidence": 0.8596515655517578,
+      "correct": false,
+      "latency_seconds": 0.019028
+    },
+    {
+      "id": 7,
+      "text": "Can I settle the bill using cash?",
+      "expected": "GENERAL_INFO",
+      "predicted": "BOOK_APPOINTMENT",
+      "confidence": 0.6434832215309143,
+      "correct": false,
+      "latency_seconds": 0.01966
+    },
+    {
+      "id": 9,
+      "text": "Is there a waiting area for accompanying relatives?",
+      "expected": "GENERAL_INFO",
+      "predicted": "CHECK_AVAILABILITY",
+      "confidence": 0.5775785446166992,
+      "correct": false,
+      "latency_seconds": 0.019326
+    },
+    {
+      "id": 12,
+      "text": "Where exactly is the medical imaging center located?",
+      "expected": "GENERAL_INFO",
+      "predicted": "CHECK_AVAILABILITY",
+      "confidence": 0.600537121295929,
+      "correct": false,
+      "latency_seconds": 0.020871
+    },
+    {
+      "id": 31,
+      "text": "Why might a doctor request contrast material?",
+      "expected": "EXAM_INFO",
+      "predicted": "BOOK_APPOINTMENT",
+      "confidence": 0.37990307807922363,
+      "correct": false,
+      "latency_seconds": 0.019824
+    },
+    {
+      "id": 52,
+      "text": "Could you verify the schedule for abdominal imaging?",
+      "expected": "CHECK_AVAILABILITY",
+      "predicted": "BOOK_APPOINTMENT",
+      "confidence": 0.9423279166221619,
+      "correct": false,
+      "latency_seconds": 0.02259
+    }
+  ],
+  "limitations": "Normalized exact overlap removed. Semantic overlap and prior development exposure are not excluded."
+}

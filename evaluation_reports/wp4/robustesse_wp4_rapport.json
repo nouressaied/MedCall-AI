@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-02T00:51:02",
+  "total_checks": 15,
+  "passed": 15,
+  "failed": 0,
+  "failures": [],
+  "ollama_real_tested": false,
+  "important": "Cet audit ne mesure pas une confiance calibrée ni la généralisation. Le test LLM simulé vérifie la robustesse du contrôle de sortie."
+}

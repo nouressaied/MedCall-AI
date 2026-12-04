@@ -1,0 +1,41 @@
+﻿id,phrase,attendu,obtenu,erreur_execution,traduction,xlmr_intent,xlmr_confiance,intention_resolue,decision
+1,Je souhaite prendre rendez-vous pour une IRM du genou.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like to make an appointment for a knee MRI.,BOOK_APPOINTMENT,0.9745,BOOK_APPOINTMENT,routeur
+2,Je voudrais reserver un scanner abdominal.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like to reserve an abdominal scanner.,BOOK_APPOINTMENT,0.9595,BOOK_APPOINTMENT,routeur
+3,Je veux prendre un rendez-vous pour une radiographie du thorax.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I want to make an appointment for a chest x-ray.,BOOK_APPOINTMENT,0.9682,BOOK_APPOINTMENT,routeur
+4,Pouvez-vous me fixer un rendez-vous pour une echographie ?,NEW_APPOINTMENT,NEW_APPOINTMENT,,Can you set me up for an echography?,BOOK_APPOINTMENT,0.9737,BOOK_APPOINTMENT,routeur
+5,Je cherche un creneau pour une IRM cerebrale.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'm looking for a craneau for a cerebral MRI.,BOOK_APPOINTMENT,0.8678,BOOK_APPOINTMENT,routeur
+6,J'aimerais reserver une mammographie.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like to book a mammogram.,BOOK_APPOINTMENT,0.9728,BOOK_APPOINTMENT,routeur
+7,Je voudrais reserver une IRN du genou.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like to reserve a knee IRN.,BOOK_APPOINTMENT,0.9672,BOOK_APPOINTMENT,routeur
+8,Je peux venir demain pour une radio de la cheville ?,NEW_APPOINTMENT,NEW_APPOINTMENT,,Can I come tomorrow for an ankle radio?,BOOK_APPOINTMENT,0.9483,BOOK_APPOINTMENT,routeur
+9,Je souhaite prendre rendez-vous pour un doppler.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like to make an appointment for a doppler.,BOOK_APPOINTMENT,0.9725,BOOK_APPOINTMENT,routeur
+10,Je voudrais un rendez-vous medical pour une IRM de l'epaule.,NEW_APPOINTMENT,NEW_APPOINTMENT,,I'd like a medical appointment for a shoulder MRI.,BOOK_APPOINTMENT,0.9756,BOOK_APPOINTMENT,routeur
+11,Je voudrais annuler mon rendez-vous.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I'd like to cancel my appointment.,BOOK_APPOINTMENT,0.9519,BOOK_APPOINTMENT,routeur
+12,Je veux deplacer mon rendez-vous d'IRM.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I want to set up my MRI appointment.,BOOK_APPOINTMENT,0.9731,BOOK_APPOINTMENT,routeur
+13,Je souhaite modifier la date de mon rendez-vous.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I want to change the date of my appointment.,BOOK_APPOINTMENT,0.9495,BOOK_APPOINTMENT,routeur
+14,Pouvez-vous retrouver ma reservation ?,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,Can you find my reservation?,BOOK_APPOINTMENT,0.9515,BOOK_APPOINTMENT,routeur
+15,Je voudrais connaitre l'heure de mon rendez-vous existant.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I'd like to know the time of my existing appointment.,CHECK_AVAILABILITY,0.4926,CHECK_AVAILABILITY,routeur
+16,Je dois reporter mon examen prevu demain.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I have to postpone my scheduled exam tomorrow.,BOOK_APPOINTMENT,0.9384,BOOK_APPOINTMENT,routeur
+17,"Mon rendez-vous a ete annule, je veux une explication.",EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,"My appointment was cancelled, I want an explanation.",BOOK_APPOINTMENT,0.9222,BOOK_APPOINTMENT,routeur
+18,Je ne pourrai pas venir a mon rendez-vous de vendredi.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I won't be able to come to my Friday date.,CHECK_AVAILABILITY,0.6613,CHECK_AVAILABILITY,routeur
+19,Je veux supprimer mon rendez-vous de radiologie.,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,I want to delete my radiology appointment.,BOOK_APPOINTMENT,0.9621,BOOK_APPOINTMENT,routeur
+20,Pouvez-vous confirmer un rendez-vous que j'ai deja pris ?,EXISTING_APPOINTMENT,EXISTING_APPOINTMENT,,Can you confirm an appointment I already made?,BOOK_APPOINTMENT,0.9155,BOOK_APPOINTMENT,routeur
+21,Quels sont vos horaires d'ouverture ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,What are your opening hours?,GENERAL_INFO,0.9888,GENERAL_INFO,routeur
+22,Acceptez-vous la carte bancaire ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,Do you accept the credit card?,GENERAL_INFO,0.9839,GENERAL_INFO,routeur
+23,Ou se trouve le centre d'imagerie ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,Where's the imaging center?,CHECK_AVAILABILITY,0.6856,GENERAL_INFO,routeur
+24,Comment se deroule une IRM du genou ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,How's a knee MRI going?,EXAM_INFO,0.9907,EXAM_INFO,routeur
+25,Faut-il etre a jeun avant un scanner abdominal ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,Should we be fasting before an abdominal scanner?,EXAM_INFO,0.9764,EXAM_INFO,routeur
+26,Combien de temps dure une echographie ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,How long does an echography last?,EXAM_INFO,0.9716,EXAM_INFO,routeur
+27,Quels sont les horaires du docteur Karim Mansour ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,What are Dr. Karim Mansour's schedules?,CHECK_AVAILABILITY,0.8459,CHECK_AVAILABILITY,routeur
+28,Est-ce qu'il y a un parking ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,Is there a parking lot?,GENERAL_INFO,0.6482,GENERAL_INFO,routeur
+29,Quels documents faut-il apporter pour une radiographie ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,What documents should be brought for an X-ray?,EXAM_INFO,0.9838,EXAM_INFO,routeur
+30,Est-ce que le centre ouvre le samedi ?,GENERAL_INFORMATION,GENERAL_INFORMATION,,Does the centre open on Saturdays?,GENERAL_INFO,0.509,GENERAL_INFO,routeur
+31,Je voudrais commander une pizza.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I'd like to order a pizza.,BOOK_APPOINTMENT,0.9637,BOOK_APPOINTMENT,routeur
+32,Je veux reserver une seance de spa.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I want to book a spa session.,BOOK_APPOINTMENT,0.9693,BOOK_APPOINTMENT,routeur
+33,Je veux acheter un billet d'avion.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I want to buy a plane ticket.,BOOK_APPOINTMENT,0.9396,BOOK_APPOINTMENT,routeur
+34,Je cherche une chambre d'hotel.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I'm looking for a hotel room.,BOOK_APPOINTMENT,0.9031,BOOK_APPOINTMENT,routeur
+35,Pouvez-vous commander un taxi ?,HUMAN_TRANSFER,HUMAN_TRANSFER,,Can you order a taxi?,BOOK_APPOINTMENT,0.9053,BOOK_APPOINTMENT,routeur
+36,Je souhaite reserver une table au restaurant.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I want to book a table at the restaurant.,BOOK_APPOINTMENT,0.9636,BOOK_APPOINTMENT,routeur
+37,Je veux acheter un ordinateur portable.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I want to buy a laptop.,BOOK_APPOINTMENT,0.9546,BOOK_APPOINTMENT,routeur
+38,Je voudrais prendre un rendez-vous chez le coiffeur.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I'd like to make an appointment with the hairdresser.,BOOK_APPOINTMENT,0.9641,BOOK_APPOINTMENT,routeur
+39,Je veux une place de cinema pour demain.,HUMAN_TRANSFER,HUMAN_TRANSFER,,I want a movie spot for tomorrow.,BOOK_APPOINTMENT,0.8034,BOOK_APPOINTMENT,routeur
+40,Comment preparer un gateau au chocolat ?,HUMAN_TRANSFER,HUMAN_TRANSFER,,How to prepare a chocolate cake?,EXAM_INFO,0.9853,EXAM_INFO,routeur

@@ -1,0 +1,573 @@
+{
+  "catalogue_total": 220,
+  "match_exact_correct": 220,
+  "match_exact_rate": 1.0,
+  "types_echecs": {},
+  "confusable_groups_same_modality_region_side": [
+    {
+      "signature": [
+        "irm",
+        "cuisse",
+        "droit"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX017",
+          "nom": "IRM de la cuisse droite"
+        },
+        {
+          "exam_id": "EX117",
+          "nom": "IRM des parties molles de la cuisse droite"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "irm",
+        "cuisse",
+        "gauche"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX018",
+          "nom": "IRM de la cuisse gauche"
+        },
+        {
+          "exam_id": "EX118",
+          "nom": "IRM des parties molles de la cuisse gauche"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "genou",
+        "droit"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX021",
+          "nom": "Radiographie du genou droit"
+        },
+        {
+          "exam_id": "EX184",
+          "nom": "Radiographie du genou droit en charge"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "genou",
+        "gauche"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX022",
+          "nom": "Radiographie du genou gauche"
+        },
+        {
+          "exam_id": "EX185",
+          "nom": "Radiographie du genou gauche en charge"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "pied",
+        "droit"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX035",
+          "nom": "Radiographie du pied droit"
+        },
+        {
+          "exam_id": "EX182",
+          "nom": "Radiographie du pied droit en charge"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "pied",
+        "gauche"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX036",
+          "nom": "Radiographie du pied gauche"
+        },
+        {
+          "exam_id": "EX183",
+          "nom": "Radiographie du pied gauche en charge"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "jambe",
+        "droit"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX039",
+          "nom": "Radiographie de la jambe droite"
+        },
+        {
+          "exam_id": "EX178",
+          "nom": "Radiographie du tibia-fibula droit"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "jambe",
+        "gauche"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX040",
+          "nom": "Radiographie de la jambe gauche"
+        },
+        {
+          "exam_id": "EX179",
+          "nom": "Radiographie du tibia-fibula gauche"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "scanner",
+        "thorax",
+        "na"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX079",
+          "nom": "Scanner thoracique"
+        },
+        {
+          "exam_id": "EX135",
+          "nom": "Scanner thoracique haute résolution"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "bassin",
+        "na"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX084",
+          "nom": "Radiographie du bassin"
+        },
+        {
+          "exam_id": "EX186",
+          "nom": "Radiographie du bassin en charge"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "scanner",
+        "voies urinaires",
+        "na"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX143",
+          "nom": "Scanner des voies urinaires sans injection"
+        },
+        {
+          "exam_id": "EX144",
+          "nom": "Uroscanner"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "rachis",
+        "na"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX158",
+          "nom": "Radiographie du rachis entier"
+        },
+        {
+          "exam_id": "EX187",
+          "nom": "Radiographie de la scoliose"
+        }
+      ]
+    },
+    {
+      "signature": [
+        "radiographie",
+        "crane",
+        "na"
+      ],
+      "examens": [
+        {
+          "exam_id": "EX161",
+          "nom": "Radiographie du crâne"
+        },
+        {
+          "exam_id": "EX166",
+          "nom": "Téléradiographie du crâne de profil"
+        }
+      ]
+    }
+  ],
+  "confusable_group_count": 13,
+  "laterality_ambiguity_tests": {
+    "total": 56,
+    "safe": 56,
+    "details": [
+      {
+        "modalite": "IRM",
+        "region": "genou",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "épaule",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "cheville",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "poignet",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "coude",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "hanche",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "main",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "pied",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "cuisse",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "jambe",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "genou",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "épaule",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "cheville",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "poignet",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "coude",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "hanche",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "main",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "pied",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "avant-bras",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "jambe",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "genou",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "épaule",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "cheville",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "poignet",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "coude",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "hanche",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "main",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "pied",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "genou",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "épaule",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "cheville",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "poignet",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "coude",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "hanche",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "main",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "pied",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "articulation temporo-mandibulaire",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "bras",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "avant-bras",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "IRM",
+        "region": "plexus brachial",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "fémur",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "humérus",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Scanner",
+        "region": "avant-bras",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "côtes",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "clavicule",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "omoplate",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "humérus",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "fémur",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Radiographie",
+        "region": "talon",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "sein",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "scrotum",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "aine",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "aisselle",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "bras",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "cuisse",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      },
+      {
+        "modalite": "Échographie",
+        "region": "tendon d’Achille",
+        "statut": "NEED_CLARIFICATION",
+        "correct": true
+      }
+    ]
+  },
+  "mode": "READ_ONLY_NO_LLM_NO_SQLITE"
+}

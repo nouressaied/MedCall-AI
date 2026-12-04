@@ -1,0 +1,81 @@
+﻿id,text,expected,neural,hybrid,neural_correct,hybrid_correct,changed
+1,Does the reception desk close for lunch?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+2,Is the imaging center accessible by wheelchair?,GENERAL_INFO,CHECK_AVAILABILITY,GENERAL_INFO,False,True,True
+3,Where can I park my car near the clinic?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+4,Can someone accompany me to the center?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+5,Is the reception open on national holidays?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+6,Which payment methods does your center accept?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+7,Can I settle the bill using cash?,GENERAL_INFO,BOOK_APPOINTMENT,GENERAL_INFO,False,True,True
+8,Do you provide invoices for insurance claims?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+9,Is there a waiting area for accompanying relatives?,GENERAL_INFO,CHECK_AVAILABILITY,GENERAL_INFO,False,True,True
+10,How can I reach the reception by telephone?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+11,Does the building have an elevator?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+12,Where exactly is the medical imaging center located?,GENERAL_INFO,CHECK_AVAILABILITY,GENERAL_INFO,False,True,True
+13,Can I receive my invoice by email?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+14,Is there a separate entrance for disabled visitors?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+15,What is the postal address of the center?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+16,Is the reception desk staffed on Saturday mornings?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+17,Do you accept private health insurance?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+18,Are patients required to bring identification?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+19,What time does the front desk close on weekdays?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+20,Is there a contact number for administrative questions?,GENERAL_INFO,GENERAL_INFO,GENERAL_INFO,True,True,False
+21,Will I need to hold my breath during a CT scan?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+22,What happens during a knee ultrasound examination?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+23,Does an MRI examination make loud noises?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+24,Can I wear metal accessories during an MRI?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+25,What preparation is usually needed for abdominal imaging?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+26,What is the difference between a CT scan and an MRI?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+27,Will I need to change into a medical gown?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+28,How is a standard chest radiograph performed?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+29,Can an ultrasound examination cause discomfort?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+30,What should I expect inside an MRI machine?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+31,Why might a doctor request contrast material?,EXAM_INFO,BOOK_APPOINTMENT,BOOK_APPOINTMENT,False,False,False
+32,Are there preparation instructions for pelvic ultrasound?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+33,Will I have to remain still during my scan?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+34,What information does a shoulder MRI provide?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+35,What is the purpose of an abdominal radiograph?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+36,Is an examination possible with a metallic implant?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+37,How does Doppler ultrasound differ from regular ultrasound?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+38,What is involved in a cervical spine scan?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+39,Why are some imaging examinations performed with contrast?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+40,What should a patient know before an ankle MRI?,EXAM_INFO,EXAM_INFO,EXAM_INFO,True,True,False
+41,Is there an empty MRI slot early next Tuesday?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+42,Which afternoon has room for a shoulder scan?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+43,Could you check if any ultrasound slots remain this week?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+44,Do you have an opening for a CT examination after noon?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+45,Is the radiology schedule full on Friday?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+46,What is the earliest free appointment time for imaging?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+47,Are any knee MRI times unoccupied tomorrow?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+48,Can you look up the remaining scan slots for Monday?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+49,Is there a free examination slot before the weekend?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+50,Which days still have ultrasound availability?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+51,Do you have any free radiography times in the evening?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+52,Could you verify the schedule for abdominal imaging?,CHECK_AVAILABILITY,BOOK_APPOINTMENT,CHECK_AVAILABILITY,False,True,True
+53,Are there open CT slots during the second week of December?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+54,What available time windows do you have for pelvic imaging?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+55,Is the MRI calendar already booked out for Wednesday?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+56,Can you tell me whether 10 AM is still free?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+57,What is the next open slot for a chest X-ray?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+58,Would an ankle MRI slot be available after 3 PM?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+59,Are morning imaging times still available this month?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+60,Could you check tomorrow's examination schedule for free times?,CHECK_AVAILABILITY,CHECK_AVAILABILITY,CHECK_AVAILABILITY,True,True,False
+61,Please reserve the earliest free slot for my MRI.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+62,I want you to schedule my ankle radiograph.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+63,Go ahead and arrange my ultrasound visit.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+64,Could you put me on the calendar for a CT examination?,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+65,I would like to secure a slot for pelvic imaging.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+66,Please register an appointment for my shoulder scan.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+67,Set up a radiography visit for next Thursday.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+68,I need you to schedule my examination for the afternoon.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+69,Could you reserve a morning imaging appointment for me?,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+70,Please help me fix a date for my abdominal ultrasound.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+71,I want to confirm a booking for a knee MRI.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+72,Arrange my scan appointment for the end of the week.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+73,Can you schedule an examination under my name?,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+74,I would like to book the next available radiology visit.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+75,Please add a chest X-ray appointment to the calendar.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+76,I am ready to make a reservation for an ultrasound.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+77,Could you help me secure an imaging visit on Friday?,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+78,I need an appointment scheduled for my lumbar scan.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+79,Please book an examination slot for the coming Monday.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False
+80,I would like you to arrange my imaging appointment now.,BOOK_APPOINTMENT,BOOK_APPOINTMENT,BOOK_APPOINTMENT,True,True,False

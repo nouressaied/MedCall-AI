@@ -1,0 +1,61 @@
+{
+  "nb_tests": 40,
+  "nb_corrects": 40,
+  "accuracy": 1.0,
+  "f1_macro": 1.0,
+  "par_route": {
+    "NEW_APPOINTMENT": {
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    "EXISTING_APPOINTMENT": {
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    "GENERAL_INFORMATION": {
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    "HUMAN_TRANSFER": {
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0,
+      "support": 10
+    }
+  },
+  "matrice_confusion": {
+    "NEW_APPOINTMENT": {
+      "NEW_APPOINTMENT": 10,
+      "EXISTING_APPOINTMENT": 0,
+      "GENERAL_INFORMATION": 0,
+      "HUMAN_TRANSFER": 0
+    },
+    "EXISTING_APPOINTMENT": {
+      "NEW_APPOINTMENT": 0,
+      "EXISTING_APPOINTMENT": 10,
+      "GENERAL_INFORMATION": 0,
+      "HUMAN_TRANSFER": 0
+    },
+    "GENERAL_INFORMATION": {
+      "NEW_APPOINTMENT": 0,
+      "EXISTING_APPOINTMENT": 0,
+      "GENERAL_INFORMATION": 10,
+      "HUMAN_TRANSFER": 0
+    },
+    "HUMAN_TRANSFER": {
+      "NEW_APPOINTMENT": 0,
+      "EXISTING_APPOINTMENT": 0,
+      "GENERAL_INFORMATION": 0,
+      "HUMAN_TRANSFER": 10
+    }
+  },
+  "erreurs": [],
+  "execution": "2026-12-02T10:14:54",
+  "note": "Evaluation exploratoire du premier tour uniquement. Jeu initial non certifie independant."
+}

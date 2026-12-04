@@ -1,0 +1,11 @@
+﻿audio_id,file,text_fr,engine,voice,generation_seconds,duration_seconds
+T01,T01.wav,"Bonjour, bienvenue chez MedCall. Comment puis-je vous aider ?",Piper,fr_FR-siwis-medium,0.107624,3.6688
+T02,T02.wav,Vous souhaitez prendre rendez-vous pour une IRM du genou gauche. C'est bien cela ?,Piper,fr_FR-siwis-medium,0.136752,4.2144
+T03,T03.wav,Des disponibilit?s sont propos?es pour une ?chographie thyro?dienne.,Piper,fr_FR-siwis-medium,0.092647,3.1927
+T04,T04.wav,Je peux vous proposer un rendez-vous vendredi ? quatorze heures.,Piper,fr_FR-siwis-medium,0.10783,3.1463
+T05,T05.wav,? quel pr?nom et nom souhaitez-vous r?server ?,Piper,fr_FR-siwis-medium,0.077515,2.5542
+T06,T06.wav,Votre rendez-vous pour un scanner abdominal est confirm?.,Piper,fr_FR-siwis-medium,0.094139,2.8793
+T07,T07.wav,"Avant de poursuivre, portez-vous un stimulateur cardiaque ?",Piper,fr_FR-siwis-medium,0.09623,3.3669
+T08,T08.wav,Je n'ai pas bien compris votre demande. Pourriez-vous r?p?ter ?,Piper,fr_FR-siwis-medium,0.101805,3.2508
+T09,T09.wav,Votre demande n?cessite une v?rification par notre ?quipe. Je vais vous orienter vers le secr?tariat.,Piper,fr_FR-siwis-medium,0.16046,5.4451
+T10,T10.wav,Merci de votre appel. Bonne journ?e et ? bient?t.,Piper,fr_FR-siwis-medium,0.11566,3.5294
