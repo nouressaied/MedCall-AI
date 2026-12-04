@@ -730,8 +730,8 @@ def question_examen_contextuelle(question, session):
         r"ce type d examen|pour cela|pour l examen|"
         r"avant l examen|apres l examen|"
         r"pour celui ci|combien de temps dure|"
-        r"combien de temps prend|duree|"
-        r"a jeun|jeuner|jeune)\b",
+        r"combien de temps prend|combien (?:de temps )?dure|duree|"
+        r"a jeun|jeuner|sans (?:rien )?manger|petit dejeuner|consignes alimentaires|manger avant|boire avant)\b",
         q
     ))
 
@@ -1082,6 +1082,71 @@ def traiter_message(texte, session):
         session["booking_clarification_pending"] = False
         return filtre.get("message") or "Cette demande nécessite l'intervention d'un agent humain."
 
+    # MEDCALL_CONVERSATION_V3: safe deterministic context before neural routing.
+    from src.agent.conversation_v3 import (courtesy, abandon, new_booking_abandon, exam_reference, strong_existing_anchor, existing_followup, explicit_demo_cancel)
+    from src.qualification.appointment_router import normaliser_texte, EXISTING_APPOINTMENT_PATTERNS, demande_hors_perimetre
+    q = normaliser_texte(texte)
+    active = (session.get("booking_clarification_pending") or
+              session["booking"].memoire.booking_state in ETATS_ACTIFS)
+    if active and not session.get("_existing_v4") and not session.get("cancellation") and new_booking_abandon(texte):
+        session["booking"] = nouveau_dialogue()
+        session["booking_clarification_pending"] = False
+        session.pop("_wp2_temporal_pending", None)
+        session["_wp7_status"] = "CANCELLED"
+        return "D'accord, j'abandonne cette demande. Aucun nouveau rendez-vous n'a été enregistré."
+    from src.agent.conversation_v3 import correction_context
+    if (not session.get("_existing_v4") and not session.get("cancellation")
+            and correction_context(texte, session["booking"])):
+        resultat = _repondre_booking_avec_trace(session["booking"], texte, session=session)
+        session["_wp7_status"] = resultat["status"]
+        session["_wp7_route"] = "NEW_APPOINTMENT"
+        session["booking_clarification_pending"] = resultat["status"] == "EXAM_REQUIRED"
+        if resultat["status"] == "CANCELLED":
+            session["booking"] = nouveau_dialogue()
+        return resultat["answer"]
+    if courtesy(texte) and not session.get("pending_doctor_question") and not session.get("_existing_v4"):
+        if active:
+            return "Avec plaisir. Nous pouvons poursuivre votre demande lorsque vous êtes prêt."
+        return "Avec plaisir. Puis-je vous aider pour autre chose ?"
+    # Existing record references may not turn into a new booking. In an active
+    # new booking, keep its own confirmation/change phrases in the business dialogue.
+    existing = (not demande_hors_perimetre(texte) and
+                any(re.search(pattern, q) for pattern in EXISTING_APPOINTMENT_PATTERNS) and
+                (not active or strong_existing_anchor(texte)))
+    existing_follow = (not active and session.get("existing_appointment_guidance") and existing_followup(texte))
+    from src.agent.existing_v4 import enabled as v4_enabled, handle as existing_v4, KEY as existing_key
+    if v4_enabled() and (session.get(existing_key) or (existing and not active)):
+        session.pop("existing_appointment_guidance", None)
+        session.pop("_wp2_temporal_pending", None)
+        return existing_v4(texte, session)
+    if existing or existing_follow:
+        session["_wp7_route"] = "EXISTING_APPOINTMENT"
+        if not active and existing and explicit_demo_cancel(texte):
+            # Preserve the original demonstration flow; no claim of authentication.
+            session.pop("existing_appointment_guidance", None)
+            return _debut_annulation(session)
+        if not active:
+            session["existing_appointment_guidance"] = True
+            session["pending_doctor_question"] = None
+            session.pop("last_doctor_query", None)
+        session.pop("_wp2_temporal_pending", None)
+        session["agent_last_actions"] = [{"tool": "EXISTING_APPOINTMENT_GUIDANCE", "status": "IDENTITY_REQUIRED"}]
+        return ("Pour consulter ou modifier un rendez-vous existant, le secrétariat doit vérifier votre identité. "
+                "Aucun rendez-vous n'a été modifié.")
+    session.pop("existing_appointment_guidance", None)
+    if not active and not session.get("pending_doctor_question") and exam_reference(texte):
+        previous = session.get("dernier_examen")
+        if not previous:
+            session["_wp7_route"] = "GENERAL_INFORMATION"
+            return "De quel examen souhaitez-vous parler ?"
+        question = f"Pour l'examen {previous['description']}, {texte}"
+        entites = {k: previous.get(k) for k in ("modality", "anatomy", "laterality")}
+        resultat = traiter_demande_rag(question=question, intention="EXAM_INFO", entites=entites)
+        session["_last_intent"] = "EXAM_INFO"
+        session["_wp7_route"] = "GENERAL_INFORMATION"
+        session["agent_last_actions"] = [{"tool": resultat.get("module"), "status": resultat.get("status")}]
+        return resultat.get("answer") or "Je ne dispose pas de cette information."
+
     # Une question annexe explicite est traitée SANS réinitialiser l'agent.
     # La confirmation de réservation restera requise avant toute écriture.
     if (session.get("booking_clarification_pending") or
@@ -1269,11 +1334,29 @@ def traiter_message(texte, session):
             session["booking"] = nouveau_dialogue()
         return resultat["answer"]
 
+    # A misheard anatomy ('IRM du jeûne') is not a food-preparation question.
+    from src.agent.conversation_v3 import fasting_question
+    if (re.match(r"^(?:bonjour )?je (?:voudrais|souhaite|veux)\b", q)
+            and re.search(r"\birm (?:du|de|d) jeun(?:e)?\b", q)
+            and not fasting_question(texte)
+            and not re.search(r"\b(?:rendez vous|rdv|reserver|reservation)\b", q)):
+        session['_wp7_route'] = 'NEW_APPOINTMENT'
+        session['_wp7_status'] = 'EXAM_CLARIFICATION_REQUIRED'
+        return "J'ai bien entendu IRM, mais pas la région du corps. Souhaitez-vous prendre rendez-vous ? Précisez l'examen souhaité."
+
     # Première phrase d'une nouvelle demande : pipeline NLP complet.
     anglais = traduire_vers_anglais(texte, langue_source="fr")
+    # MEDCALL_WP2_WP3_CANDIDATE: opt-in, baseline remains default.
+    import os
+    candidate_enabled = os.environ.get("MEDCALL_WP2_WP3_CANDIDATE") == "1"
+    if candidate_enabled:
+        from src.qualification.wp2_wp3_candidate import adapt_v3, resolve_candidate
+        anglais, _ = adapt_v3(texte, anglais)
     prediction = classifier_intention(anglais)
     session["_wp7_confidence"] = prediction.get("score")
     resolution = resoudre_intention(anglais, prediction)
+    if candidate_enabled:
+        resolution = resolve_candidate(texte, resolution)
 
     # MEDCALL_WP3_DOCUMENT_APP_V1
     from src.qualification.documentary_rules import demande_documentaire_simple
@@ -1287,6 +1370,13 @@ def traiter_message(texte, session):
             "clarification_recommandee": False
         }
 
+    if (classify_information_interruption(texte) == "EXAM_INFO"
+            and not demande_documentaire_simple(texte)
+            and re.search(r"\b(?:comment se deroule|comment se passe|combien (?:de temps )?dure|combien de temps prend|duree|a jeun|jeuner|sans (?:rien )?manger|petit dejeuner|consignes alimentaires|manger avant|boire avant|preparation)\b", normaliser_reponse(texte))
+            and not re.search(r"\b(?:rendez vous|rdv|reserver|reservation|creneaux?|disponib\w*)\b", normaliser_reponse(texte))
+            and not _demande_disponibilite_medecin(texte)):
+        resolution = {**resolution, "intent": "EXAM_INFO", "decision": "CONTEXT_RULE",
+                      "clarification_recommandee": False}
     intention = resolution["intent"]
     session["_last_intent"] = intention
     print("[TRADUCTION] OK")
@@ -1330,10 +1420,6 @@ def traiter_message(texte, session):
 
     if qualification["route"] == "GENERAL_INFORMATION":
 
-        from src.agent.context_guard import (
-            classify_information_interruption
-        )
-
         documentaire = classify_information_interruption(texte)
 
         if intention == "EXAM_INFO" or documentaire == "EXAM_INFO":
@@ -1373,15 +1459,16 @@ def traiter_message(texte, session):
         print("[AGENT REPLI]", outil_wp6.get("reason"))
 
     if qualification["route"] == "EXISTING_APPOINTMENT":
+        if v4_enabled():
+            return existing_v4(texte, session)
         # Le libre-service ne prend en charge que l'annulation.
         # Consultation et modification restent soumises à une vérification
         # et un flux séparé qui ne sont pas encore implémentés.
-        demande = normaliser_reponse(texte)
-        if re.search(r"\b(annul\w*|supprim\w*|cancel)\b", demande):
+        if explicit_demo_cancel(texte):
             return _debut_annulation(session)
-        return ("L'annulation est disponible sur demande. "
-                "Pour consulter ou modifier un rendez-vous existant, "
-                "veuillez contacter le secrétariat.")
+        session["existing_appointment_guidance"] = True
+        return ("Le secrétariat doit vérifier votre identité pour traiter ce rendez-vous existant. "
+                "Aucun rendez-vous n'a été modifié.")
     # WP3 — Quatrieme branche : demandes hors du perimetre medical.
     # Le modele XLM-R V3 n'a pas de classe OUT_OF_SCOPE : il peut attribuer
     # BOOK_APPOINTMENT avec > 95 % de confiance a « commander une pizza ».

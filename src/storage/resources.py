@@ -97,7 +97,7 @@ def verifier_horaires_centre(debut, fin):
     }
 
 
-def verifier_ressources(conn, slot):
+def verifier_ressources(conn, slot, *, exclude_appointment_id=None):
     """
     Vérifie qu'un créneau peut être proposé.
 
@@ -292,9 +292,9 @@ def verifier_ressources(conn, slot):
           ON er.exam_id = s.exam_id
         LEFT JOIN appointment_resources ar
           ON ar.appointment_id = a.appointment_id
-        WHERE s.slot_date = ?
+        WHERE s.slot_date = ? AND (? IS NULL OR a.appointment_id <> ?)
         """,
-        (debut.date().isoformat(),)
+        (debut.date().isoformat(), exclude_appointment_id, exclude_appointment_id)
     ).fetchall()
 
     collisions = []

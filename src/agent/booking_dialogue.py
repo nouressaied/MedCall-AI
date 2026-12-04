@@ -267,6 +267,32 @@ def _entites_memoire(memoire):
     }
 
 
+def _au_nom(nom):
+    nom = str(nom or '').strip()
+    return ("au nom d’" if nom and _normaliser(nom[0]) in 'aeiouy' else 'au nom de ') + nom
+
+
+def _nom_reservation(texte):
+    """Validation minimale de saisie, pas une vérification d'identité."""
+    brut = str(texte or "").strip(" .,!;:…\t\n")
+    brut = re.sub(
+        r"^(?:je m['’]appelle|mon nom est|au nom de|nom de|c['’]est)(?:\s+|$)",
+        "", brut, flags=re.IGNORECASE,
+    ).strip(" .,!;:…\t\n")
+    # STT may insert punctuation between two words of a perfectly valid name.
+    brut = ' '.join(re.sub(r"(?<=[^\W\d_])[.,](?=\s|[^\W\d_])", ' ', brut).split())
+    nom = _normaliser(brut)
+    if (_oui(texte) or _non(texte) or len(nom.split()) < 2
+            or any(ch.isdigit() for ch in brut)
+            or nom in {"au nom", "mon nom", "je m appelle", "nom de", "c est",
+                       "je ne sais pas", "je sais pas", "un instant", "attendez un peu",
+                       "mon prenom", "mon nom est", "euh euh", "oui oui"}
+            or re.search(r"\b(?:euh|heu|hum|irm|scanner|radiographie|echographie|rendez vous|je suis|je veux|je voudrais|vous etes|j ai annule)\b", nom)
+            or not all(c.isalpha() or c in " -'’" for c in brut)):
+        return None
+    return brut
+
+
 def _choisir_creneau(texte, creneaux):
     """Sélection prudente : rang ou heure d’un créneau réellement proposé."""
     texte_norm = _normaliser(texte)
@@ -330,6 +356,14 @@ class BookingDialogue:
     booking_function: Optional[Callable] = None
 
     def _rep(self, status, answer, **extra):
+        if status in {"CANCELLED", "CONFIRMED", "SIMULATED_CONFIRMATION"}:
+            self._v7_reuse_name = self._v7_choose_field = False
+            self._v9_field_hint = None
+            self._v9_clarifications = 0
+        if (status == "PATIENT_NAME_REQUIRED" and getattr(self, '_v7_reuse_name', False)
+                and self.memoire.booking_state == 'SLOT_SELECTED' and self.memoire.patient_name):
+            self._v7_reuse_name = False
+            status, answer = 'AWAITING_CONFIRMATION', self._confirmation_naturelle()
         return {
             "status": status,
             "answer": answer,
@@ -380,13 +414,8 @@ class BookingDialogue:
                 "ou connaître les prochains rendez-vous possibles ?",
             )
 
-        jours = [_date_orale(d.isoformat()) for d in jours_libres]
-        if len(jours) == 1:
-            liste = jours[0]
-        elif len(jours) == 2:
-            liste = " et ".join(jours)
-        else:
-            liste = ", ".join(jours[:-1]) + " et " + jours[-1]
+        from src.agent.conversation_v3 import compact_days
+        liste = compact_days(jours_libres)
 
         return self._rep(
             "DAYS_PROPOSED",
@@ -463,8 +492,8 @@ class BookingDialogue:
         return (
             f"Très bien. Je récapitule : {self.memoire.exam_name}, "
             f"le {_date_orale(self.memoire.date)} à {_heure_orale(self.memoire.time)}, "
-            f"au nom de {nom}. "
-            "Est-ce que vous confirmez cette demande ?"
+            f"{_au_nom(nom)}. "
+            "Vous confirmez cette demande ?"
         )
 
     def repondre(self, texte):
@@ -472,6 +501,13 @@ class BookingDialogue:
             return self._rep("EMPTY", "Pouvez-vous préciser votre demande ?")
         texte = texte.strip()
         etat_avant = self.memoire.booking_state
+
+        from src.agent.conversation_v3 import correction_context, keyboard_name_request, name_retry
+        if etat_avant == "SLOT_SELECTED" and name_retry(texte):
+            return self._rep("PATIENT_NAME_REQUIRED", "Redonnez-moi votre nom et prénom, ou saisissez-les au clavier.")
+        if correction_context(texte, self):
+            from src.agent.corrections_v7 import handle_correction
+            return handle_correction(self, texte)
 
         # MEDCALL_COMMON_CONFIRMATION_V1
         from src.agent.confirmation import decision_confirmation
@@ -551,7 +587,7 @@ class BookingDialogue:
                 if not self.memoire.patient_name:
                     return self._rep(
                         "PATIENT_NAME_REQUIRED",
-                        "À quel nom souhaitez-vous effectuer la réservation ?",
+                        "Puis-je avoir votre nom et prénom ? Vous pouvez aussi les saisir au clavier.",
                     )
                 confirmation = self._confirmation_naturelle()
                 return self._rep(
@@ -566,7 +602,10 @@ class BookingDialogue:
                     "ce rendez-vous, modifier la date ou annuler votre demande ?",
                 )
             if _non(texte):
-                self.memoire.update(texte)
+                from src.agent.conversation_v3 import new_booking_abandon
+                if not new_booking_abandon(texte):
+                    from src.agent.corrections_v7 import handle_correction
+                    return handle_correction(self, texte)
                 self.memoire.cancel_pending_booking()
                 self.creneaux_proposes.clear()
                 return self._rep("CANCELLED", "D'accord, votre demande de réservation est annulée.")
@@ -612,8 +651,7 @@ class BookingDialogue:
                         "CONFIRMED",
                         f"Votre rendez-vous pour {self.memoire.exam_name} est confirmé "
                         f"pour le {_date_orale(self.memoire.date)} à "
-                        f"{_heure_orale(self.memoire.time)}, au nom de "
-                        f"{self.memoire.patient_name}. "
+                        f"{_heure_orale(self.memoire.time)}, {_au_nom(self.memoire.patient_name)}. "
                         f"Votre numéro de réservation est {reservation['appointment_id']}.",
                         appointment_id=reservation["appointment_id"],
                     )
@@ -647,9 +685,7 @@ class BookingDialogue:
             if self.memoire.booking_state == "AWAITING_CONFIRMATION":
                 return self._rep(
                     "CONFIRMATION_REQUIRED",
-                    "Pour confirmer, dites clairement « oui, je confirme », "
-                    "ou « non » pour annuler. Pour changer le créneau, "
-                    "précisez une autre date ou une autre heure.",
+                    "Souhaitez-vous confirmer, corriger une information ou abandonner cette demande ?",
                 )
             self.creneaux_proposes.clear()
             return self._rechercher()
@@ -668,9 +704,7 @@ class BookingDialogue:
                 if not self.memoire.date:
                     return self._rep(
                         "DATE_PREFERENCE_REQUIRED",
-                        "Très bien. Souhaitez-vous un rendez-vous à une date précise, "
-                        "ou préférez-vous que je vous propose les prochaines disponibilités ? "
-                        "Je peux également vous indiquer les jours disponibles cette semaine.",
+                        "Avez-vous une date en tête ou souhaitez-vous connaître nos prochaines disponibilités ?",
                     )
                 return self._rechercher()
             if _non(texte):
@@ -764,7 +798,7 @@ class BookingDialogue:
                             "PATIENT_NAME_REQUIRED",
                             f"Le {_date_orale(date_souhaitee)} à "
                             f"{_heure_orale(heure_souhaitee)} est disponible. "
-                            "À quel nom souhaitez-vous réserver ?",
+                            "Puis-je avoir votre nom et prénom ? Vous pouvez aussi les saisir au clavier.",
                         )
                     # Aucune réservation sur un créneau indisponible :
                     # proposer les véritables alternatives de la même date.
@@ -788,7 +822,7 @@ class BookingDialogue:
                 )
                 return self._rep(
                     "PATIENT_NAME_REQUIRED",
-                    "À quel nom souhaitez-vous effectuer la réservation ?",
+                    "Puis-je avoir votre nom et prénom ? Vous pouvez aussi les saisir au clavier.",
                 )
 
         # Un message contenant une nouvelle date/heure peut modifier
@@ -812,7 +846,7 @@ class BookingDialogue:
                 )
                 return self._rep(
                     "PATIENT_NAME_REQUIRED",
-                    "À quel nom souhaitez-vous effectuer la réservation ?",
+                    "Puis-je avoir votre nom et prénom ? Vous pouvez aussi les saisir au clavier.",
                 )
             if not self.creneaux_proposes:
                 self.memoire.update(texte)
@@ -845,13 +879,8 @@ class BookingDialogue:
                 return self._rechercher()
             # Ne pas interpréter un nombre ou une affirmation comme un nom.
             # Nettoyer les préfixes courants de transcription : « nom de Sarah ».
-            brut = re.sub(
-                r"^(?:je m['’]appelle|mon nom est|au nom de|nom de|c['’]est)\s+",
-                "", texte, flags=re.IGNORECASE,
-            ).strip(" .,!;:")
-            nom = _normaliser(brut)
-            if (_oui(texte) or _non(texte) or len(nom.split()) < 2 or
-                    any(ch.isdigit() for ch in nom)):
+            brut = _nom_reservation(texte)
+            if brut is None:
                 return self._rep(
                     "PATIENT_NAME_REQUIRED",
                     "Pouvez-vous indiquer votre prénom et votre nom, "
@@ -879,8 +908,7 @@ class BookingDialogue:
         self.memoire.set_exam(examen["exam_id"], examen["nom_examen"])
         return self._rep(
             "EXAM_TO_CONFIRM",
-            f"Vous souhaitez donc effectuer l’examen suivant : {self.memoire.exam_name}. "
-            "C’est bien cela ?",
+            f"{self.memoire.exam_name}, c’est bien cela ?",
         )
 
 

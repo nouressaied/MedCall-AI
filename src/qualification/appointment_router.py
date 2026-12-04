@@ -40,6 +40,12 @@ def normaliser_texte(texte):
 # ============================================================
 
 EXISTING_APPOINTMENT_PATTERNS = [
+    r"\bannulez\s+(?:mon|le)\s+(?:rendez vous|rdv|reservation)\b",
+    r"\b(?:mon|le|la) (?:numero|reference) (?:de reservation|de rendez vous|du rendez vous) (?:est |c est )?\d+\b",
+    # Existing appointment followed by an anaphoric action.
+    r"\b(?:j ai|j avais|je possede) (?:deja )?(?:un|une|mon|ma) (?:rendez vous|rdv|reservation)\b"
+    r".{0,100}\b(?:deplacer|recaler|decaler|reporter|modifier|changer|reprogrammer|annuler|consulter|retrouver)\b",
+    r"\b(?:mon|ma|le|la) (?:rendez vous|rdv|reservation)\b.{0,80}\b(?:recaler)\b",
     # Examen déja planifié : une demande de déplacement concerne le RDV existant.
     r"\b(?:reporter|decaler|deplacer|reprogrammer|avancer|modifier|changer)\b"
     r".{0,100}\b(?:mon|ma|mes|un|une)\s+"

@@ -7,6 +7,7 @@ import urllib.request
 
 from src.rag.general_retriever import rechercher_passages
 from src.agent.llm_budget import guarded_urlopen
+from src.agent.ollama_metrics import record as record_ollama
 
 
 # ============================================================
@@ -498,6 +499,7 @@ REPONSE EN FRANCAIS :
             resultat = json.loads(
                 reponse.read().decode("utf-8")
             )
+            record_ollama("GENERAL_RAG", resultat)
 
     except (
         urllib.error.URLError,

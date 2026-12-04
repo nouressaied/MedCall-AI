@@ -5,6 +5,7 @@ import urllib.request
 
 from src.rag.exam_retriever import rechercher_passages_examen
 from src.agent.llm_budget import guarded_urlopen
+from src.agent.ollama_metrics import record as record_ollama
 
 
 # ==========================================================
@@ -74,12 +75,18 @@ def generer_reponse_examen(
         anatomie=anatomie
     )
 
+    from src.agent.conversation_v3 import fasting_question
+    if fasting_question(question):
+        return {
+            'status': 'SUCCESS',
+            'answer': 'Je ne peux pas confirmer les consignes de jeûne pour votre examen. Je vous invite à les vérifier auprès du personnel du centre.',
+            'sources': passages or [], 'model': 'safety_rule'
+        }
     if not passages:
         return {
             "status": "NO_CONTEXT",
             "answer": (
-                "Je ne dispose pas encore d'informations "
-                "documentaires sur cet examen. "
+                "Je ne dispose pas encore de cette information pour votre examen. "
                 "Veuillez contacter le personnel du centre."
             ),
             "sources": []
@@ -253,6 +260,7 @@ REPONSE :
             resultat = json.loads(
                 reponse.read().decode("utf-8")
             )
+            record_ollama("EXAM_RAG", resultat)
 
     except (
         urllib.error.URLError,

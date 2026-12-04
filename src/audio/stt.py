@@ -106,7 +106,9 @@ def gate(prediction, logprob, no_speech):
         return 'REPEAT_UNCERTAIN_SPEECH'
     return 'ACCEPT'
 
-def transcrire_audio(chemin_audio):
+def transcrire_audio(chemin_audio, *, beam_size=5, name_context=False):
+    if beam_size not in (1, 3, 5):
+        raise ValueError("beam_size must be 1, 3 or 5")
     chemin = Path(chemin_audio)
     if not chemin.is_file():
         raise FileNotFoundError(chemin)
@@ -125,8 +127,8 @@ def transcrire_audio(chemin_audio):
             beam_size=5,
             vad_filter=True,
             condition_on_previous_text=False,
-            initial_prompt=MEDICAL_PROMPT,
-            hotwords=MEDICAL_HOTWORDS,
+            initial_prompt=("Le patient indique son prénom et son nom de famille. Transcrire fidèlement les mots prononcés, y compris un éventuel refus ou une autre demande." if name_context else MEDICAL_PROMPT),
+            hotwords=None if name_context else MEDICAL_HOTWORDS,
             word_timestamps=True)
         segments = list(segments)
         hyp = ' '.join(s.text.strip() for s in segments if s.text.strip()).strip()

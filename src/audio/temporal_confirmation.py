@@ -143,11 +143,27 @@ def confirmer_temporel(
     session.pop("_wp2_temporal_bypass", None)
     t = normaliser(text)
     pending = session.get(KEY)
+    import os
+    v4_enabled = lambda: os.getenv("MEDCALL_CONVERSATION_V4") == "1"
+    if v4_enabled() and session.get("_existing_v4"):
+        session.pop(KEY, None)
+        return core(text, session)
 
     # MEDCALL_RELATIVE_CALENDAR_V1: read-only follow-ups must reach the
     # calendar dialogue, even if a previous weekday confirmation is pending.
     # Never bypass exam, patient-name, cancellation or final booking confirmation.
     memory = getattr(session.get('booking'), 'memoire', None)
+    from src.agent.conversation_v3 import correction_context, new_booking_abandon, requested_date_change
+    correction = correction_context(text, session.get('booking'))
+    # Keep the prior conservative day check if Whisper explicitly reports a low score.
+    date_change = requested_date_change(text) if correction else None
+    days = temporal_info(text)['days'] if date_change else []
+    if (from_audio and len(days) == 1 and not jour_fiable(days[0], session)):
+        correction = False
+    if not session.get('cancellation') and (correction
+            or (getattr(memory, 'booking_state', None) in {'EXAM_TO_CONFIRM', 'EXAM_CONFIRMED', 'SLOT_SELECTED', 'AWAITING_CONFIRMATION'} and new_booking_abandon(text))):
+        session.pop(KEY, None)
+        return core(text, session)
     if (not session.get('cancellation')
             and getattr(memory, 'booking_state', None) == 'EXAM_CONFIRMED'
             and getattr(memory, 'exam_id', None)
@@ -158,7 +174,55 @@ def confirmer_temporel(
             session['_wp2_temporal_bypass'] = True
         return core(text, session)
 
+    # MEDCALL_CONVERSATION_V3: structured preferences are not competing dates.
+    from src.agent.conversation_v3 import split_exam_confirmation, week_preference, weekday_reference, abandon, existing_followup
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    state = getattr(memory, "booking_state", None)
+    if (not session.get("cancellation") and state in {None, "IDLE", "CONFIRMED"}
+            and session.get("existing_appointment_guidance") and existing_followup(text)):
+        session.pop(KEY, None)
+        return core(text, session)
+    if (not session.get("cancellation") and session.get("booking_clarification_pending") and abandon(text)):
+        session.pop(KEY, None)
+        return core(text, session)
+    if not session.get("cancellation") and getattr(memory, "exam_id", None):
+        if (state == "EXAM_TO_CONFIRM" and split_exam_confirmation(text)) or (state == "EXAM_CONFIRMED" and week_preference(text)) or (state in {"EXAM_TO_CONFIRM", "EXAM_CONFIRMED", "SLOT_SELECTED", "AWAITING_CONFIRMATION"} and abandon(text)):
+            session.pop(KEY, None)
+            session["_wp2_temporal_confirmed"] = False
+            return core(text, session)
+        if state == "EXAM_CONFIRMED":
+            if v4_enabled() and getattr(session.get('booking'), '_offered_days', ()) and re.fullmatch(r"(?:(?:je prefere|je voudrais|je choisis|je veux) )?(?:le )?(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: (?:(?:l )?apres midi|(?:le )?matin|a \d{1,2} (?:h|heures?)(?: \d{1,2})?))?", t):
+                session.pop(KEY, None)
+                return core(text, session)
+            today = datetime.now(ZoneInfo("Africa/Tunis")).date()
+            from src.agent.conversation_v3 import weekday_with_hour
+            recognized, day, hour = weekday_with_hour(text, today)
+            if recognized and day is not None and from_audio and not jour_fiable(DAYS[day.weekday()], session):
+                recognized = False  # Keep low-confidence audio confirmation.
+            if not recognized:
+                recognized, day = weekday_reference(text, today)
+            if recognized:
+                if day is None:
+                    session.pop(KEY, None)
+                    session["_wp7_status"] = "DATE_CLARIFICATION_REQUIRED"
+                    return "Le jour et la date ne correspondent pas. Quelle date souhaitez-vous exactement ?"
+                # Read-only search, full date recapped before any final write.
+                session.pop(KEY, None)
+                session["_wp2_temporal_confirmed"] = False
+                return core(text, session)
+
     if pending:
+        from src.agent.conversation_v3 import period_preference
+        period = period_preference(text)
+        if period and t.startswith('oui ') and not pending.get('awaiting_correction'):
+            original = pending['text']
+            # A newly specified period supersedes the previous period/hour, not the date.
+            original = re.sub(r"\b(?:l['’]?)?(?:apr[eè]s[- ]midi|matin|soir)\b", '', original, flags=re.I)
+            original = re.sub(r"\b(?:à|a)\s+(?:[01]?\d|2[0-3])\s*(?:h(?:eures?)?)(?:\s*[0-5]\d)?\b", '', original, flags=re.I)
+            session.pop(KEY, None)
+            session['_wp2_temporal_confirmed'] = True
+            return core(original.strip(' ,.!') + ' ' + period, session)
 
         if t in ABANDON:
             session.pop(KEY, None)

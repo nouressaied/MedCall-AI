@@ -14,7 +14,7 @@ def load_refusal_methods():
     code = (ROOT / 'src/agent/smart_booking_dialogue.py').read_text(encoding='utf-8')
     tree = ast.parse(code)
     cls = next(x for x in tree.body if isinstance(x, ast.ClassDef) and x.name == 'SmartBookingDialogue')
-    methods = [x for x in cls.body if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) and x.name in {'_refus_global_creneaux','_repartir_apres_refus'}]
+    methods = [x for x in cls.body if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) and x.name in {'_refus_global_creneaux','_repartir_apres_refus','_clear_relative_calendar'}]
     # Isoler le comportement concerné : pas de chargement de la DB ou de Whisper.
     newcls = ast.ClassDef(name='RefusOnly', bases=[], keywords=[], body=methods, decorator_list=[])
     mod = ast.fix_missing_locations(ast.Module(body=[newcls], type_ignores=[]))
@@ -42,12 +42,28 @@ class RefusTests(unittest.TestCase):
         obj.creneaux_proposes = [{'slot_id':12}]
         obj.preferences = SimpleNamespace(week_scope='REMAINING_WEEK')
         obj._rep = lambda status, answer: {'status':status,'answer':answer}
+        obj._relative_window = ('2026-11-20', '2026-11-21')
+        obj._relative_anchor = '2026-11-20'
+        obj._relative_exam_id = 'EX002'
+        obj._offered_days = ('2026-11-20',)
+        obj._last_shown_days = ('2026-11-20',)
+        obj._last_no_slots_date = '2026-11-19'
         out = obj._repartir_apres_refus()
         self.assertEqual(out['status'],'DATE_PREFERENCE_REQUIRED')
         self.assertEqual(mem.exam_id,'EX002')
         self.assertIsNone(mem.date)
         self.assertIsNone(mem.time)
         self.assertEqual(obj.creneaux_proposes,[])
+        self.assertIsNone(mem.slot_id)
+        self.assertEqual(mem.booking_state, 'EXAM_CONFIRMED')
+        self.assertEqual(mem.exam_name, 'IRM du genou gauche')
+        self.assertFalse(obj.preferences.active)
+        self.assertIsNone(obj._relative_window)
+        self.assertIsNone(obj._relative_anchor)
+        self.assertIsNone(obj._relative_exam_id)
+        self.assertEqual(obj._offered_days, ())
+        self.assertEqual(obj._last_shown_days, ())
+        self.assertIsNone(obj._last_no_slots_date)
 
 
 if __name__ == '__main__': unittest.main(verbosity=2)

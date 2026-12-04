@@ -87,4 +87,19 @@ def guarded_urlopen(module, *args, **kwargs):
             "Global LLM budget exhausted"
         )
 
+    if args and isinstance(args[0], urllib.request.Request):
+        import json, os
+        request = args[0]
+        if request.full_url in ("http://127.0.0.1:11434/api/chat", "http://127.0.0.1:11434/api/generate") and request.data:
+            try:
+                payload = json.loads(request.data)
+                if payload.get("model") == "qwen2.5:3b" and os.getenv("MEDCALL_QWEN_KEEPALIVE", "1") == "1":
+                    payload["keep_alive"] = "30m"
+                    # Same context size across Qwen requests; opt-in only.
+                    if os.getenv("MEDCALL_QWEN_CTX4096", "0") == "1":
+                        payload.setdefault("options", {})["num_ctx"] = 4096
+                    request.data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                    request.remove_header("Content-length")
+            except (ValueError, TypeError, AttributeError):
+                pass
     return urllib.request.urlopen(*args, **kwargs)

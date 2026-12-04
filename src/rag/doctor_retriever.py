@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from src.shared_encoder import get_encoder, encode
 
 
 # ============================================================
@@ -155,9 +155,9 @@ def charger_documents_medecins():
             "dans medecins.txt."
         )
 
-    modele = SentenceTransformer(MODEL_NAME)
+    modele = get_encoder(MODEL_NAME)
 
-    embeddings = modele.encode(
+    embeddings = encode(modele, 
         [chunk["text"] for chunk in chunks],
         convert_to_numpy=True,
         normalize_embeddings=True,
@@ -188,7 +188,7 @@ def rechercher_passages_medecins(question, top_k=3):
         charger_documents_medecins()
     )
 
-    vecteur_question = modele.encode(
+    vecteur_question = encode(modele, 
         [str(question)],
         convert_to_numpy=True,
         normalize_embeddings=True,

@@ -68,6 +68,7 @@ TRANSFER_NO = {
 }
 
 BOOKING_YES = {
+    "oui s il vous plait",
     "oui",
     "oui oui",
     "oui je confirme",
@@ -94,6 +95,14 @@ CANCELLATION_YES = {
     "oui absolument je confirme",
 }
 
+MOVE_YES = {
+    "oui", "oui oui", "oui je confirme", "je confirme", "oui absolument je confirme",
+    "oui je confirme le changement", "je confirme le changement",
+    "oui je confirme le deplacement", "je confirme le deplacement",
+    "oui je confirme la modification", "je confirme la modification",
+    "oui s il vous plait", "oui je valide ce changement",
+}
+
 CANCELLATION_NO = {
     "annuler la demande",
     "je veux garder mon rendez vous",
@@ -110,6 +119,8 @@ def decision_confirmation(text, context="general"):
         return "UNKNOWN"
 
     if context == "transfer":
+        if t == "no" or re.fullmatch(r"(?:non )?(?:je (?:veux|voudrais|souhaite|prefere) continuer|je continue|continuer)(?: avec (?:toi|vous))?", t):
+            return "NO"
         if t in TRANSFER_NO:
             return "NO"
         if t in TRANSFER_YES:
@@ -120,6 +131,12 @@ def decision_confirmation(text, context="general"):
             return "NO"
         if t in CANCELLATION_YES:
             return "YES"
+
+    if context == "move":
+        if t in MOVE_YES:
+            return "YES"
+        if t in CANCELLATION_NO or t in {"je ne veux plus modifier", "je ne veux plus deplacer"}:
+            return "NO"
 
     if context == "booking" and t in BOOKING_YES:
         return "YES"
@@ -139,7 +156,7 @@ def decision_confirmation(text, context="general"):
     ):
         return "CHANGE"
 
-    if context in {"booking", "cancellation"}:
+    if context in {"booking", "cancellation", "move"}:
         return "UNKNOWN"
 
     if t in YES:

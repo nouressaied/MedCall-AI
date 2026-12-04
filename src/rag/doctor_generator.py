@@ -18,6 +18,7 @@ from src.storage.doctor_availability import (
     verifier_disponibilite_medecin
 )
 from src.agent.llm_budget import guarded_urlopen
+from src.agent.ollama_metrics import record as record_ollama
 
 
 # ============================================================
@@ -875,6 +876,7 @@ REPONSE :
             donnees = json.loads(
                 reponse.read().decode("utf-8")
             )
+            record_ollama("DOCTOR_RAG", donnees)
 
     except (
         urllib.error.URLError,

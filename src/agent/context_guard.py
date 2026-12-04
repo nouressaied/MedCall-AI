@@ -14,8 +14,11 @@ def norm(text):
 
 def classify_information_interruption(text):
     t = norm(text)
+    from src.agent.conversation_v3 import fasting_question
+    if fasting_question(text):
+        return 'EXAM_INFO'
     # Une question sur les documents ou la préparation concerne le RAG examen.
-    if re.search(r'\b(?:quels? documents?|pieces? a apporter|ordonnance|preparation|a jeun|deroul(?:e|ement)|comment se passe|comment se deroule|contre indications?|consignes?|duree|combien de temps dure|combien de temps prend|combien de temps faut il|jeuner|jeune)\b', t):
+    if re.search(r'\b(?:quels? documents?|pieces? a apporter|ordonnance|preparation|a jeun|deroul(?:e|ement)|comment se passe|comment se deroule|contre indications?|consignes?|duree|combien de temps dure|combien dure|combien de temps prend|combien de temps faut il|jeuner)\b', t):
         if re.search(r'\b(?:rendez vous|rdv)\b', t) and not re.search(r'\b(?:examen|irm|scanner|radio|echographie|mammographie)\b', t):
             return 'GENERAL_INFO'
         return 'EXAM_INFO'

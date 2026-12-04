@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from src.shared_encoder import get_encoder, encode
 
 
 # ============================================================
@@ -93,7 +93,7 @@ def charger_retriever():
             "à celui de l'index."
         )
 
-    modele = SentenceTransformer(MODEL_NAME)
+    modele = get_encoder(MODEL_NAME)
 
     return modele, embeddings, metadata
 
@@ -367,7 +367,7 @@ def rechercher_passages(question, top_k=3):
 
     modele, embeddings, metadata = charger_retriever()
 
-    vecteur_question = modele.encode(
+    vecteur_question = encode(modele, 
         [str(question)],
         convert_to_numpy=True,
         normalize_embeddings=True,

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
+import os
 import re
 import urllib.request
 import unicodedata
@@ -277,6 +278,28 @@ class CentralAgentPlanner:
         if (booking_state in {"AWAITING_CONFIRMATION", "SLOT_SELECTED", "EXAM_TO_CONFIRM"}
                 or re.search(r"\b(?:irn\b|[eé]chographi)", message, flags=re.I)):
             return AgentPlan(route, default, None, True, "SAFE_RULE_BUDGET", 0, {})
+        
+        # MEDCALL_BOOKING_FAST_PATH_V5
+        # Une modalité explicite autorise seulement le lancement du matching.
+        # Le dialogue métier conserve les clarifications et confirmations.
+        if (
+            os.getenv("MEDCALL_BOOKING_FAST_PATH", "0") == "1"
+            and route == "NEW_APPOINTMENT"
+            and booking_state == "IDLE"
+            and default == "IDENTIFY_EXAM"
+            and _has_explicit_exam(message)
+        ):
+            return AgentPlan(
+                route, default, None, True,
+                "SAFE_RULE_FAST_PATH", 0, {}
+            )
+
+        if os.getenv("MEDCALL_BOOKING_FAST_PATH", "0") == "1" and route == "NEW_APPOINTMENT":
+            from src.agent.conversation_v3 import simple_calendar_reply
+            from src.agent.confirmation import normaliser
+            if (booking_state == "EXAM_CONFIRMED" and simple_calendar_reply(message, slots_available)) or (
+                booking_state == "IDLE" and re.fullmatch(r"(?:bonjour )?je (?:voudrais|veux|souhaite) prendre (?:un |le )?rendez vous", normaliser(message))):
+                return AgentPlan(route, default, None, True, "SAFE_RULE_FAST_PATH", 0, {})
         calls = 1
         proposed, hints, model_json = None, {}, {}
         rejection_reason = "INVALID_OR_MISSING_ACTION"
@@ -305,10 +328,10 @@ class CentralAgentPlanner:
             if self.model == "qwen2.5:3b":
                 payload["messages"][0]["content"] = PROMPT
                 payload["format"] = strict_schema(sorted(allowed))
-                payload["keep_alive"] = "10m"
+                payload["keep_alive"] = "30m"
                 payload["options"] = {
                     "temperature": 0,
-                    "num_ctx": 2048,
+                    "num_ctx": 4096,
                     "num_predict": 180
                 }
 

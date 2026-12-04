@@ -29,6 +29,7 @@ class SmartBookingDialogue(BookingDialogue):
     _offered_days: tuple[date, ...] = field(default=(), init=False)
     _last_shown_days: tuple[date, ...] = field(default=(), init=False)
     _last_no_slots_date: str | None = field(default=None, init=False)
+    _rejected_week_slots: set[str] = field(default_factory=set, init=False)
 
     def _clear_relative_calendar(self):
         self._relative_window = None
@@ -272,7 +273,7 @@ class SmartBookingDialogue(BookingDialogue):
             r"pouvez vous me proposer)\s+)?"
             r"(?:(?:le|la)\s+)?"
             r"(?:premier creneau|premier rendez vous|"
-            r"premiere disponibilite)"
+            r"premiere disponibilite|rendez vous le plus proche|rendez vous le plus tot possible|creneau le plus proche|creneau le plus tot possible)"
             r"(?: disponible)?"
             r"(?: merci| s il vous plait)?",
             n
@@ -320,6 +321,102 @@ class SmartBookingDialogue(BookingDialogue):
 
 
     def repondre(self, texte):
+        from src.agent.conversation_v3 import correction_context, keyboard_name_request
+        if self.memoire.booking_state == "SLOT_SELECTED" and keyboard_name_request(texte):
+            return super().repondre(texte)
+        if correction_context(texte, self):
+            return super().repondre(texte)
+        from src.agent.conversation_v3 import split_exam_confirmation, week_preference, weekday_reference, norm, apply_week_preference, period_preference
+        # Narrow an already selected date by period, without dropping the patient name.
+        period = period_preference(texte)
+        if (period and self.memoire.booking_state == 'EXAM_CONFIRMED'
+                and self.memoire.exam_id and self.memoire.date
+                and (self.creneaux_proposes or getattr(self, '_v7_reuse_name', False))):
+            self.preferences.update(period)
+            self.preferences.date = self.memoire.date
+            self.memoire.time = None
+            self.creneaux_proposes.clear()
+            return self._rechercher()
+        import os
+        if os.getenv("MEDCALL_CONVERSATION_V4") == "1" and self.memoire.booking_state == "EXAM_CONFIRMED" and self.preferences.week_scope and self._offered_days:
+            t = norm(texte)
+            # Offered day + optional period/hour. Resolve relative to offered week, not today.
+            m = re.fullmatch(r"(?:(?:je prefere|je voudrais|je choisis|je veux) )?(?:le )?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: ((?:l )?apres midi|(?:le )?matin|a \d{1,2} (?:h|heures?)(?: \d{1,2})?))?", t)
+            if m:
+                from src.agent.conversation_v3 import DAYS
+                from src.agent.booking_dialogue import _extraire_heure_demandee
+                matches = [d for d in self._offered_days if d.weekday() == DAYS.index(m[1])]
+                if len(matches) != 1:
+                    return self._rep('DATE_PREFERENCE_REQUIRED', 'Ce jour ne figure pas parmi les disponibilités proposées. Quel autre jour souhaitez-vous ?')
+                self.preferences.update(m[2] or '')
+                self.memoire.date = self.preferences.date = matches[0].isoformat()
+                self.memoire.time = _extraire_heure_demandee(texte)
+                self.memoire.slot_id = None
+                self._offered_days = ()
+                self.creneaux_proposes.clear()
+                return self._rechercher()
+        if self.memoire.booking_state == "IDLE":
+            self._rejected_week_slots.clear()
+        # A strict affirmative + week/exclusion request confirms ONLY the exam.
+        if self.memoire.booking_state == "EXAM_TO_CONFIRM" and self.memoire.exam_id:
+            preference = split_exam_confirmation(texte)
+            if preference:
+                self.memoire.confirm_exam()
+                self._rejected_week_slots.clear()
+                apply_week_preference(self.preferences, preference)
+                self.memoire.date = None
+                self.memoire.time = None
+                self.creneaux_proposes.clear()
+                self._clear_relative_calendar()
+                return self._rechercher()
+        if self.memoire.booking_state == "EXAM_CONFIRMED" and self.memoire.exam_id:
+            from src.agent.conversation_v3 import weekday_with_hour
+            recognized, day, hour = weekday_with_hour(texte, self._today_tunis())
+            if not recognized:
+                recognized, day = weekday_reference(texte, self._today_tunis())
+                hour = None
+            if recognized:
+                if day is None or day < self._today_tunis():
+                    return self._rep("DATE_CLARIFICATION_REQUIRED", "Le jour et la date ne correspondent pas, ou la date est passée. Quelle date souhaitez-vous ?")
+                self._clear_relative_calendar()
+                self._rejected_week_slots.clear()
+                self.memoire._invalider_creneau()
+                self.memoire.date = self.preferences.date = day.isoformat()
+                self.memoire.time = hour
+                self.preferences.week_scope = None
+                if hour:
+                    self.preferences.periode = self.preferences.apres = self.preferences.avant = None
+                self.creneaux_proposes.clear()
+                return self._rechercher()
+            if (week_preference(texte) and
+                    (os.getenv("MEDCALL_CONVERSATION_V4") == "1" or re.search(r"\b(?:sauf|excepte|hormis|matin|apres midi)\b", norm(texte))
+                     or self.preferences.excluded_weekdays or self.preferences.periode
+                     or self.preferences.apres or self.preferences.avant)):
+                self._rejected_week_slots.clear()
+                apply_week_preference(self.preferences, texte)
+                self.memoire.date = None
+                self.memoire.time = None
+                self.creneaux_proposes.clear()
+                self._clear_relative_calendar()
+                return self._rechercher()
+            if self.preferences.week_scope and re.fullmatch(r"(?:je prefere |plutot |si possible )?(?:l apres midi|apres midi|le matin|matin)", norm(texte)):
+                self._rejected_week_slots.clear()
+                self.preferences.update(texte)
+                if os.getenv("MEDCALL_CONVERSATION_V4") != "1":
+                    self.memoire.date = None
+                self.memoire.time = None
+                self.creneaux_proposes.clear()
+                return self._rechercher()
+            # After a rejection, propose different slots in the SAME filtered week.
+            # The broader historic refusal handler stays unchanged for other requests.
+            if (self.preferences.week_scope and self.creneaux_proposes and
+                    re.fullmatch(r"(?:aucun(?: de ces| des)?(?: creneaux| horaires| options)? ne me convient|ces (?:creneaux|horaires) ne me conviennent pas|pas ces horaires)", norm(texte))):
+                self._rejected_week_slots.update(str(slot['slot_id']) for slot in self.creneaux_proposes)
+                self.memoire.date = None
+                self.memoire.time = None
+                self.memoire.slot_id = None
+                self.creneaux_proposes.clear()
+                return self._rechercher()
         # MEDCALL_RELATIVE_CALENDAR_V1: only in the confirmed-exam search phase.
         if isinstance(texte, str) and texte.strip():
             followup = self._calendar_followup(texte)
@@ -427,22 +524,52 @@ class SmartBookingDialogue(BookingDialogue):
             "Souhaitez-vous connaître les disponibilités après cette date ?")
 
     def _rechercher(self):
-        if not self.preferences.active or not self.memoire.exam_id:
+        import os
+        v4 = os.getenv("MEDCALL_CONVERSATION_V4") == "1"
+        if not self.memoire.exam_id or (not self.preferences.active and not (v4 and self.memoire.date)):
             return self._explain_no_slots(super()._rechercher())
+        if os.getenv("MEDCALL_CONVERSATION_V4") == "1" and self.preferences.week_scope and not self.memoire.date:
+            today = self._today_tunis()
+            start = today + timedelta(days=7-today.weekday()) if self.preferences.week_scope == 'NEXT_WEEK' else today
+            end = start + timedelta(days=6-start.weekday())
+            days = []
+            day = start
+            while day <= end:
+                if day.weekday() not in self.preferences.excluded_weekdays:
+                    result = chercher_creneaux(self.memoire.exam_id, date=day.isoformat(), periode=self.preferences.periode, apres=self.preferences.apres, avant=self.preferences.avant, limite=1, excluded_slot_ids=self._rejected_week_slots)
+                    if result.get('slots'):
+                        days.append(day)
+                day += timedelta(days=1)
+            self._offered_days = self._last_shown_days = tuple(days)
+            self.memoire.time = None
+            self.memoire.slot_id = None
+            self.creneaux_proposes.clear()
+            if not days:
+                return self._rep('NO_SLOTS', 'Aucune disponibilité ne correspond à cette semaine. Quelle autre période souhaitez-vous ?')
+            from src.agent.conversation_v3 import compact_days
+            return self._rep('DAYS_PROPOSED', 'Nous avons des disponibilités ' + compact_days(days) + '. Quel jour vous conviendrait ?', dates=[d.isoformat() for d in days])
         # La date du dialogue prévaut sur celle extraite du premier message.
         if not self.memoire.date and self.preferences.date and not self.preferences.week_scope:
             self.memoire.date = self.preferences.date
         # Une heure précise demandée doit primer sur les filtres de période.
         heure_precise = getattr(self.memoire, 'time', None)
+        rejected = ({"excluded_slot_ids": self._rejected_week_slots}
+                    if self.preferences.week_scope and self._rejected_week_slots else {})
         result = chercher_creneaux(
             self.memoire.exam_id, date=self.memoire.date,
             periode=self.preferences.periode,
             apres=heure_precise or self.preferences.apres,
             avant=heure_precise or self.preferences.avant,
-            limite=3,
+            limite=10 if os.getenv("MEDCALL_CONVERSATION_V4") == "1" and self.memoire.date else 3,
             excluded_weekdays=self.preferences.excluded_weekdays,
             week_scope=self.preferences.week_scope,
+            **rejected,
         )
+        if (os.getenv("MEDCALL_CONVERSATION_V4") == "1" and self.memoire.date and heure_precise and not result.get('slots')):
+            self.memoire.time = None
+            alternatives = self._rechercher()
+            alternatives['answer'] = f"{_heure_orale(heure_precise)} n'est pas disponible. " + alternatives['answer']
+            return alternatives
         self.creneaux_proposes = result.get('slots', [])
         print('[CALENDAR TOOL]', result['status'], '| filtres:',
               self.preferences.periode, self.preferences.apres,
@@ -453,6 +580,16 @@ class SmartBookingDialogue(BookingDialogue):
                              "Je ne trouve aucun créneau correspondant à ces préférences. "
                              "Souhaitez-vous essayer une autre date ou un autre horaire ?"))
         self._last_no_slots_date = None
+        if os.getenv("MEDCALL_CONVERSATION_V4") == "1" and self.memoire.date:
+            times = [_heure_orale(c['slot_time']) for c in self.creneaux_proposes]
+            if heure_precise and len(times) == 1:
+                # The exact requested slot has been verified, but no appointment is written.
+                c = self.creneaux_proposes[0]
+                self.memoire.select_slot(c['slot_id'], c['slot_date'], c['slot_time'])
+                return self._rep('PATIENT_NAME_REQUIRED', f"Le {_date_orale(c['slot_date'])} à {times[0]} est disponible. Puis-je avoir votre nom et prénom ? Vous pouvez aussi les saisir au clavier.")
+            if len(times)==1:
+                return self._rep('SLOTS_PROPOSED', f"Un créneau est disponible le {_date_orale(self.memoire.date)} à {times[0]}. Cela vous convient-il ?", slots=self.creneaux_proposes)
+            return self._rep('SLOTS_PROPOSED', f"Le {_date_orale(self.memoire.date)}, je peux vous proposer " + ' ou '.join(times) + '. Quel horaire vous convient ?', slots=self.creneaux_proposes)
         options = [f"le {_date_orale(c['slot_date'])} à {_heure_orale(c['slot_time'])}"
                    for c in self.creneaux_proposes]
         if len(options) == 1:

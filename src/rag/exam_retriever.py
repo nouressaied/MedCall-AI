@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from src.shared_encoder import get_encoder, encode
 
 
 # ============================================================
@@ -212,7 +212,7 @@ def charger_retriever():
             "pas à celui utilisé pour l'index."
         )
 
-    modele = SentenceTransformer(MODEL_NAME)
+    modele = get_encoder(MODEL_NAME)
 
     return modele, embeddings, metadata
 
@@ -264,7 +264,7 @@ def rechercher_passages_examen(
 
     modele, embeddings, metadata = charger_retriever()
 
-    vecteur = modele.encode(
+    vecteur = encode(modele, 
         [question],
         normalize_embeddings=True,
         convert_to_numpy=True,
@@ -437,7 +437,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from src.shared_encoder import get_encoder, encode
 
 
 # ============================================================
@@ -642,7 +642,7 @@ def charger_retriever():
             "pas à celui utilisé pour l'index."
         )
 
-    modele = SentenceTransformer(MODEL_NAME)
+    modele = get_encoder(MODEL_NAME)
 
     return modele, embeddings, metadata
 
@@ -694,7 +694,7 @@ def rechercher_passages_examen(
 
     modele, embeddings, metadata = charger_retriever()
 
-    vecteur = modele.encode(
+    vecteur = encode(modele, 
         [question],
         normalize_embeddings=True,
         convert_to_numpy=True,
@@ -867,7 +867,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from src.shared_encoder import get_encoder, encode
 
 
 # ============================================================
@@ -1072,7 +1072,7 @@ def charger_retriever():
             "pas à celui utilisé pour l'index."
         )
 
-    modele = SentenceTransformer(MODEL_NAME)
+    modele = get_encoder(MODEL_NAME)
 
     return modele, embeddings, metadata
 
@@ -1124,7 +1124,7 @@ def rechercher_passages_examen(
 
     modele, embeddings, metadata = charger_retriever()
 
-    vecteur = modele.encode(
+    vecteur = encode(modele, 
         [question],
         normalize_embeddings=True,
         convert_to_numpy=True,

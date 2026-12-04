@@ -6,6 +6,7 @@ import urllib.request
 import urllib.error
 
 from src.agent.llm_budget import guarded_urlopen
+from src.agent.ollama_metrics import record as record_ollama
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 
@@ -108,6 +109,7 @@ Retourne uniquement le JSON demande.
         ) as response:
 
             raw = json.load(response)
+            record_ollama("MULTI_RAG", raw)
 
         if raw.get("done_reason") == "length":
             return {}

@@ -1,4 +1,5 @@
 
+import os
 import pyttsx3
 
 
@@ -83,29 +84,45 @@ def parler(texte):
 # TEST
 # ==========================================================
 
-def generer_wav_sapi5(texte, destination):
-    """Repli SAPI5 lorsque pyttsx3 ne peut pas énumérer les voix."""
+def _sapi_tokens():
     from comtypes.client import CreateObject
-
     categorie = CreateObject("SAPI.SpObjectTokenCategory")
     categorie.SetId(r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices", False)
-    tokens = categorie.EnumerateTokens()
+    return categorie.EnumerateTokens()
+
+
+def _is_french(token):
+    try:
+        return any(int(code, 16) & 0x3FF == 0x0C
+                   for code in token.GetAttribute("Language").split(";") if code)
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def list_french_voices():
+    tokens = _sapi_tokens()
+    return [{"id": str(token.Id), "label": str(token.GetDescription())}
+            for token in (tokens.Item(i) for i in range(tokens.Count))
+            if _is_french(token)]
+
+
+def generer_wav_sapi5(texte, destination, voice_id=None):
+    """SAPI5 local: explicit selection, no cloud synthesis."""
+    from comtypes.client import CreateObject
+    tokens = _sapi_tokens()
     if tokens.Count == 0:
         raise RuntimeError("Aucune voix SAPI5 disponible")
-
+    requested = voice_id or os.getenv("MEDCALL_TTS_VOICE", "").strip()
     voix = CreateObject("SAPI.SpVoice")
-    voix.Voice = tokens.Item(0)
-    for index in range(tokens.Count):
-        token = tokens.Item(index)
-        langues = token.GetAttribute("Language").split(";")
-        if "HORTENSE" in str(token.Id).upper():
-            voix.Voice = token
-            break
-        if any(int(langue, 16) & 0x3FF == 0x0C for langue in langues if langue):
-            voix.Voice = token
-            break
-
-    voix.Rate = -2
+    french = [token for token in (tokens.Item(i) for i in range(tokens.Count)) if _is_french(token)]
+    if requested:
+        matches = [token for token in french if str(token.Id) == requested]
+        if len(matches) != 1:
+            raise ValueError("Voix française SAPI5 indisponible")
+        voix.Voice = matches[0]
+    else:
+        voix.Voice = french[0] if french else tokens.Item(0)
+    voix.Rate = max(-10, min(10, int(os.getenv("MEDCALL_TTS_RATE", "-2"))))
     voix.Volume = 100
     flux = CreateObject("SAPI.SpFileStream")
     flux.Open(str(destination), 3, False)  # SSFMCreateForWrite
@@ -156,7 +173,7 @@ def preparer_texte_vocal(texte):
     return text
 
 
-def generer_reponse_vocale(texte, destination):
+def generer_reponse_vocale(texte, destination, voice_id=None):
     import wave
     from pathlib import Path
 
@@ -167,7 +184,7 @@ def generer_reponse_vocale(texte, destination):
 
     destination = Path(destination)
 
-    generer_wav_sapi5(text, destination)
+    generer_wav_sapi5(text, destination, voice_id=voice_id)
 
     with wave.open(str(destination), "rb") as audio:
         frames = audio.getnframes()

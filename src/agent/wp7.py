@@ -90,6 +90,7 @@ def clear_pending(session):
     session.pop("_wp2_temporal_pending", None)
     # The wrapper blocks further actions even if booking memory remains.
     session["cancellation"]=None
+    session.pop("_existing_v4", None)
     session["pending_doctor_question"]=None
     session["booking_clarification_pending"]=False
 
@@ -102,7 +103,7 @@ def transfer(session,reason,started,score=None):
         return "Vos symptômes peuvent nécessiter une prise en charge urgente. Contactez immédiatement les services d'urgence médicale. Aucun secours n'est contacté automatiquement."
     if reason=="MEDICAL_OUT_OF_SCOPE":
         return "Je ne peux pas fournir de diagnostic ni de conseil médical personnalisé. Je vous invite à consulter un professionnel de santé."
-    return "Votre demande nécessite une assistance humaine. Transfert vers le secrétariat simulé : aucun appel réel n'est effectué."
+    return "Très bien, votre demande est orientée vers le secrétariat. Merci de votre patience."
 
 def audio_failure(session):
     start=time.monotonic()
@@ -148,6 +149,23 @@ def is_business_confirmation(text, session):
     from src.agent.confirmation import decision_confirmation
 
     cancellation = session.get("cancellation")
+    # Explicit keyboard name input is data, not a free-form dialogue turn.
+    # It still passes the safety filter and the ordinary exact-match lookup.
+    if session.get("_wp7_typed_name"):
+        flow = session.get("_existing_v4")
+        memory = getattr(session.get("booking"), "memoire", None)
+        in_name = (flow.get("step") == "NAME" if flow else
+                   getattr(memory, "booking_state", None) == "SLOT_SELECTED")
+        if in_name and not cancellation:
+            from src.agent.booking_dialogue import _nom_reservation
+            name = _nom_reservation(text)
+            # Do not suppress explicit frustration or a conversational request.
+            if name and not re.search(r"\b(?:je|vous|tu|nous|pas|non|oui|frustrant|frustre|frustree|nul|nulle|marre|annuler|annule|deplacer|rendez|scanner|irm|radiographie|echographie)\b", norm(name)):
+                return True
+    if session.get("_existing_v4"):
+        from src.agent.existing_v4 import business_reply
+        if business_reply(text, session):
+            return True
 
     if (
         isinstance(cancellation, dict)
@@ -160,6 +178,48 @@ def is_business_confirmation(text, session):
     booking = session.get("booking")
     memory = getattr(booking, "memoire", None)
     booking_state = getattr(memory, "booking_state", None)
+
+    from src.agent.conversation_v3 import split_exam_confirmation, week_preference, abandon, courtesy, keyboard_name_request, period_preference
+    if not cancellation:
+        if (booking_state == 'EXAM_CONFIRMED' and getattr(memory, 'date', None)
+                and period_preference(text)):
+            return True
+        pending = session.get('_wp2_temporal_pending')
+        if pending and not pending.get('awaiting_correction'):
+            if period_preference(text) and norm(text).startswith('oui '):
+                return True
+        if booking_state == "SLOT_SELECTED" and keyboard_name_request(text):
+            return True
+        if booking_state == "EXAM_TO_CONFIRM" and split_exam_confirmation(text):
+            return True
+        if booking_state == "EXAM_CONFIRMED":
+            from src.agent.conversation_v3 import simple_calendar_reply
+            if simple_calendar_reply(text, len(getattr(booking, "creneaux_proposes", []) or [])):
+                return True
+        if (booking_state in {"EXAM_TO_CONFIRM", "EXAM_CONFIRMED", "SLOT_SELECTED", "AWAITING_CONFIRMATION"}
+                or session.get("booking_clarification_pending")) and abandon(text):
+            return True
+        if courtesy(text):
+            return True
+
+    # MEDCALL_CONTEXTUAL_SLOT_CHOICE_V2
+    # Only unambiguous ordinal acceptance among actually proposed slots.
+    slots = getattr(booking, "creneaux_proposes", None)
+    if booking_state == "EXAM_CONFIRMED" and isinstance(slots, list) and slots:
+        if re.fullmatch(r"(?:aucun(?: de ces| des)?(?: creneaux| horaires| options)? ne me convient|ces (?:creneaux|horaires) ne me conviennent pas|pas ces horaires)", norm(text)):
+            return True
+        choice = re.fullmatch(
+            r"(?:je (?:choisis|prends) )?(?:le |la )?"
+            r"(premier|premiere|deuxieme|second|seconde|troisieme)"
+            r"(?: (?:creneau|horaire|option))?"
+            r"(?: (?:(?:me )?convient(?: parfaitement| tres bien)?|me conviendrait|c est parfait|est parfait(?:e)?|est tres bien|me va(?: tres bien| parfaitement)?))?"
+            r"(?: merci)?", norm(text)
+        )
+        if choice:
+            index = {"premier": 0, "premiere": 0, "deuxieme": 1,
+                     "second": 1, "seconde": 1, "troisieme": 2}[choice.group(1)]
+            if index < len(slots):
+                return True
 
     contexts = {
         "AWAITING_CONFIRMATION": "booking",
@@ -208,15 +268,91 @@ def turn(text,session,core,predict,security):
     if clinical_request(t):
         session["_wp7_safety"] = {"status": "ESCALATE", "reason": "MEDICAL_OUT_OF_SCOPE"}
         return transfer(session,"MEDICAL_OUT_OF_SCOPE",start)
+    # An explicit farewell is a no-write action; safety and human requests above win.
+    from src.agent.conversation_v3 import farewell
+    if farewell(text):
+        clear_pending(session)
+        memory = getattr(session.get('booking'), 'memoire', None)
+        if memory is not None and callable(getattr(memory, 'reset_booking', None)):
+            memory.reset_booking()
+        st.update(phase='CLOSED', ambiguities=0, clarification_pending=False)
+        log(session, 'CONTINUE', 'FAREWELL', start)
+        return 'Merci de votre appel, bonne journée et à bientôt. Au revoir !'
+    if st['phase'] == 'CLOSED':
+        return 'Cet appel est terminé. Vous pouvez démarrer une nouvelle conversation.'
+    # V5: explicit abandonment of a pending workflow is not frustration.
+    # Never use this for a completed appointment or an actual cancellation write.
+    from src.agent.conversation_v3 import abandon, new_booking_abandon
+    memory = getattr(session.get("booking"), "memoire", None)
+    pending_booking = (getattr(memory, "booking_state", None) in {
+        "EXAM_TO_CONFIRM", "EXAM_CONFIRMED", "SLOT_SELECTED", "AWAITING_CONFIRMATION"
+    } or session.get("booking_clarification_pending"))
+    if ((session.get("_existing_v4") and abandon(text))
+            or (not session.get("_existing_v4") and pending_booking and not session.get("cancellation") and new_booking_abandon(text))):
+        st["phase"] = "ACTIVE"
+        st["ambiguities"] = 0
+        st["clarification_pending"] = False
+        session.pop("_wp2_temporal_pending", None)
+        try:
+            answer = core(text, session)
+        except Exception:
+            return transfer(session, "TECHNICAL_FAILURE", start)
+        log(session, "CONTINUE", "PENDING_REQUEST_ABANDONED", start)
+        return answer
+    # Explicit correction of a pending name, never a database write.
+    from src.agent.conversation_v3 import correction_context, correction_target, uncertain_recap, name_retry
+    from src.agent.corrections_v7 import FIELDS
+    uncertain_without_explicit_anger = uncertain_recap(text) and not re.search(
+        r"\b(?:nul(?:le)?s?|incompetent(?:e)?s?|frustrant(?:e)?|frustre(?:e)?|marre|insupportable|vous ne comprenez rien|tu ne comprends rien)\b", t)
+    explicit_anger = bool(re.search(r"\b(?:nul(?:le)?s?|incompetent(?:e)?s?|frustrant(?:e)?|frustre(?:e)?|marre|insupportable|vous ne comprenez rien|tu ne comprends rien)\b", t))
+    from src.agent.confirmation import decision_confirmation
+    field_reply = (getattr(session.get('booking'), '_v7_choose_field', False)
+                   and decision_confirmation(text, 'general') in {'YES','NO'})
+    correction_priority = (not explicit_anger and (field_reply or correction_target(text) or uncertain_without_explicit_anger or re.sub(r"^(?:le|la|l|mon|ma) ", "", t) in FIELDS
+                           or t in {"oui", "oui je confirme", "non", "non merci"}))
+    if (not session.get("cancellation") and not session.get("_existing_v4")
+            and correction_context(text, session.get("booking")) and correction_priority):
+        st["phase"] = "ACTIVE"
+        st["ambiguities"] = 0
+        st["clarification_pending"] = False
+        from src.agent.conversation_v3 import requested_date_change
+        if not requested_date_change(text):
+            session.pop("_wp2_temporal_pending", None)
+        session.pop("_wp5_last", None)
+        try:
+            answer = core(text, session)
+        except Exception:
+            return transfer(session, "TECHNICAL_FAILURE", start)
+        log(session, "CONTINUE", "BOOKING_CORRECTION", start)
+        return answer
+    # A known name field: offer a retry without treating a correction as a name.
+    if (not session.get("cancellation") and name_retry(text)
+            and ((session.get("_existing_v4") or {}).get("step") == "NAME"
+                 or (not session.get("_existing_v4") and getattr(memory, "booking_state", None) == "SLOT_SELECTED"))):
+        st["phase"] = "ACTIVE"
+        st["ambiguities"] = 0
+        st["clarification_pending"] = False
+        session.pop("_wp2_temporal_pending", None)
+        session.pop("_wp5_last", None)
+        log(session, "CONTINUE", "NAME_RETRY", start)
+        return "Bien sûr. Redonnez-moi votre nom et prénom, ou saisissez-les au clavier."
     if st["phase"]=="OFFERED":
-        if transfer_decision(t) == "YES":
+        flow = session.get('_existing_v4') or {}
+        if (flow.get('step') in {'CONFIRM_CANCEL', 'CONFIRM_MOVE'}
+                and transfer_decision(t) == 'UNKNOWN' and is_business_confirmation(text, session)):
+            st['phase'] = 'ACTIVE'
+            log(session, 'RESUME', 'EXPLICIT_BUSINESS_CONFIRMATION', start)
+        elif transfer_decision(t) == "YES":
             return transfer(session,"FRUSTRATION_ACCEPTED",start)
-        if transfer_decision(t) == "NO":
+        elif transfer_decision(t) == "NO":
             st["phase"]="ACTIVE"
             log(session,"RESUME","TRANSFER_DECLINED",start)
+            if getattr(memory, "booking_state", None) == "EXAM_CONFIRMED" and not session.get("_existing_v4") and not session.get("cancellation"):
+                return "Bien sûr, poursuivons votre réservation. Quel jour ou quelle période vous conviendrait ?"
             return "Bien sûr, poursuivons. Comment puis-je vous aider ?"
-        log(session,"CLARIFY","TRANSFER_DECISION_PENDING",start)
-        return "Souhaitez-vous parler au secrétariat ou continuer avec moi ?"
+        else:
+            log(session,"CLARIFY","TRANSFER_DECISION_PENDING",start)
+            return "Souhaitez-vous parler au secrétariat ou continuer avec moi ?"
 
     # MEDCALL_DOCTOR_ABANDON_FIX_V1
     if (
@@ -278,7 +414,7 @@ def turn(text,session,core,predict,security):
         session.pop("_wp2_temporal_pending", None)
         st["phase"]="OFFERED"
         log(session,"OFFER_TRANSFER","SYSTEM_FRUSTRATION",start,score)
-        return "Je suis désolé pour ce désagrément. Souhaitez-vous parler au secrétariat ?"
+        return "Je comprends. Souhaitez-vous parler au secrétariat ?"
     try:
         answer=core(text,session)
     except Exception:

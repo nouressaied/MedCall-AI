@@ -1,7 +1,7 @@
 import React, {useState,useEffect,useCallback,useMemo} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Stethoscope,Home,Headset,Mic,Lock,LogOut,LayoutDashboard,CalendarDays,ClipboardList,CalendarX,RefreshCw,ChevronLeft,ChevronRight,Eye,Search,X,ArrowRight,MessageCircle,UserRound,ShieldCheck,Scan,Clock,CalendarCheck,ChevronDown,ChevronUp,ChevronsUpDown} from 'lucide-react';
-import PatientAssistant from './PatientAssistant';
+import PatientAssistant from './PatientModes';
 import './style.css';
 import './portal.css';
 import photos from './portal-photos.json';

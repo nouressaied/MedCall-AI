@@ -185,18 +185,25 @@ def repondre_administratif(texte):
         return None
 
     result = consulter_ouverture_centre(date)
+    from src.agent.conversation_v3 import DAYS
+    d = datetime.fromisoformat(date).date()
+    mois = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+    date_lisible = f"{DAYS[d.weekday()]} {d.day} {mois[d.month - 1]} {d.year}"
+    def heure_lisible(value):
+        h, m = value.split(":")
+        return f"{int(h)} h" + (f" {m}" if m != "00" else "")
 
     if result["status"] == "CENTER_CLOSED":
         answer = (
-            f"Notre centre est ferme le {date}. "
+            f"Notre centre est fermé le {date_lisible}. "
             f"Motif : {result['reason']}."
         )
 
     elif result["status"] == "CENTER_OPEN":
         answer = (
-            f"Notre centre est ouvert le {date}, "
-            f"de {result['opening_time']} "
-            f"a {result['closing_time']}."
+            f"Notre centre est ouvert le {date_lisible}, "
+            f"de {heure_lisible(result['opening_time'])} "
+            f"à {heure_lisible(result['closing_time'])}."
         )
 
     else:

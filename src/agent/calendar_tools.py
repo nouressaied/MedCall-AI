@@ -19,7 +19,7 @@ def chercher_creneaux(exam_id: str, *, date: str | None = None,
                       periode: str | None = None, apres: str | None = None,
                       avant: str | None = None, jours: int = 14,
                       limite: int = 3, excluded_weekdays=None,
-                      week_scope: str | None = None) -> dict:
+                      week_scope: str | None = None, excluded_slot_ids=None) -> dict:
     """Filtre des disponibilités réelles; les identifiants restent côté serveur.
 
     `apres` et `avant` utilisent HH:MM, bornes incluses. Un filtre est appliqué
@@ -57,6 +57,7 @@ def chercher_creneaux(exam_id: str, *, date: str | None = None,
         debut += timedelta(days=7 - debut.weekday())
         jours = 7
     jours_cibles = 1 if date else jours
+    rejected_slots = {str(slot_id) for slot_id in (excluded_slot_ids or ())}
     selection = []
     for offset in range(jours_cibles):
         jour_date = debut + timedelta(days=offset)
@@ -67,6 +68,8 @@ def chercher_creneaux(exam_id: str, *, date: str | None = None,
         # de réduire à `limite`; 5000 couvre le calendrier de démonstration.
         disponibles = rechercher_creneaux_par_date(exam_id, jour, limite=5000)
         for c in disponibles:
+            if str(c.get('slot_id')) in rejected_slots:
+                continue
             heure = str(c['slot_time'])[:5]
             if periode == 'MATIN' and heure >= '12:00':
                 continue
