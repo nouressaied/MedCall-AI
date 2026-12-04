@@ -1,0 +1,111 @@
+{
+  "dataset": "data\\evaluation\\wp4_test.csv",
+  "llm_model": "llama3.1:8b",
+  "gazetteer": {
+    "total": 100,
+    "identifiable": 75,
+    "correct_identifications": 63,
+    "top1_accuracy_pct": 84.0,
+    "safe_abstentions": 24,
+    "abstention_cases": 25,
+    "safe_abstention_pct": 96.0,
+    "incorrect_exam_proposals": 1,
+    "clarifications": 36,
+    "clarification_pct": 36.0,
+    "llm_http_calls": 0,
+    "llm_call_rate_pct": 0.0,
+    "blocked_calls": 0,
+    "mean_latency_seconds": 0.0287,
+    "status_distribution": {
+      "PENDING_CONFIRMATION": 64,
+      "NEED_CLARIFICATION": 36
+    },
+    "by_category": {
+      "AMBIGUOUS": {
+        "total": 15,
+        "correct": 14,
+        "success_pct": 93.33
+      },
+      "NATURAL": {
+        "total": 30,
+        "correct": 30,
+        "success_pct": 100.0
+      },
+      "NEGATIVE": {
+        "total": 10,
+        "correct": 10,
+        "success_pct": 100.0
+      },
+      "STT_TYPO": {
+        "total": 25,
+        "correct": 13,
+        "success_pct": 52.0
+      },
+      "SYNONYM": {
+        "total": 20,
+        "correct": 20,
+        "success_pct": 100.0
+      }
+    }
+  },
+  "gazetteer_llm": {
+    "total": 100,
+    "identifiable": 75,
+    "correct_identifications": 71,
+    "top1_accuracy_pct": 94.67,
+    "safe_abstentions": 24,
+    "abstention_cases": 25,
+    "safe_abstention_pct": 96.0,
+    "incorrect_exam_proposals": 1,
+    "clarifications": 28,
+    "clarification_pct": 28.0,
+    "llm_http_calls": 14,
+    "llm_call_rate_pct": 14.0,
+    "blocked_calls": 0,
+    "mean_latency_seconds": 1.2244,
+    "status_distribution": {
+      "PENDING_CONFIRMATION": 72,
+      "NEED_CLARIFICATION": 28
+    },
+    "by_category": {
+      "AMBIGUOUS": {
+        "total": 15,
+        "correct": 14,
+        "success_pct": 93.33
+      },
+      "NATURAL": {
+        "total": 30,
+        "correct": 30,
+        "success_pct": 100.0
+      },
+      "NEGATIVE": {
+        "total": 10,
+        "correct": 10,
+        "success_pct": 100.0
+      },
+      "STT_TYPO": {
+        "total": 25,
+        "correct": 21,
+        "success_pct": 84.0
+      },
+      "SYNONYM": {
+        "total": 20,
+        "correct": 20,
+        "success_pct": 100.0
+      }
+    }
+  },
+  "top1_gain_percentage_points": 10.67,
+  "recovered_cases": [
+    "WP4_032",
+    "WP4_033",
+    "WP4_034",
+    "WP4_035",
+    "WP4_036",
+    "WP4_038",
+    "WP4_040",
+    "WP4_041"
+  ],
+  "degraded_cases": [],
+  "important": "Synthetic challenge set. Not an independent clinical validation."
+}

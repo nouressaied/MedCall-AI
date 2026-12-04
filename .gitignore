@@ -67,3 +67,12 @@ Thumbs.db
 # Anciennes versions du code
 *_backup*.py
 
+# Local staff credentials (hashed)
+/data/database/medcall_staff.db*
+
+# MedCall-AI - Local resources
+/.medcall_backups/
+/.venv-tts/
+/models/piper/
+/python
+

@@ -13,6 +13,8 @@ from fastapi import HTTPException, Request, Response, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from . import main as base
+from . import staff_auth
+from . import appointment_status as attendance
 
 api = base.api
 COOKIE = 'medcall_staff'
@@ -58,17 +60,15 @@ class Credentials(BaseModel):
 
 @api.post('/api/staff/login')
 def login(body: Credentials, request: Request, response: Response):
-    password = os.environ.get('MEDCALL_STAFF_PASSWORD','')
-    username = os.environ.get('MEDCALL_STAFF_USER','secretariat')
-    if len(password) < 12:
-        raise HTTPException(503,'Le mot de passe professionnel doit être configuré (12 caractères minimum).')
     now = time.monotonic()
     with lock:
         failures[:] = [v for v in failures if now-v < 60]
         if len(failures) >= 8: raise HTTPException(429,'Trop de tentatives. Réessayez dans une minute.')
-        good_user = secrets.compare_digest(body.username.encode(), username.encode())
-        good_pass = secrets.compare_digest(body.password.encode(), password.encode())
-        if not (good_user and good_pass):
+        try:
+            valid = staff_auth.verify(body.username, body.password)
+        except staff_auth.AuthUnavailable:
+            raise HTTPException(503,'Compte professionnel non configuré ou indisponible.')
+        if not valid:
             failures.append(now)
             raise HTTPException(401,'Identifiants incorrects.')
         for token in list(sessions):
@@ -126,11 +126,12 @@ def fetch_rows(conn, labels, cancelled=False):
         # Column is chosen from a fixed whitelist; never interpolates user input.
         sql=f'''SELECT original_appointment_id AS id,patient_name AS name,exam_id,slot_date AS date,slot_time AS time,{stamp or 'NULL'} AS cancelled_at FROM appointment_cancellations ORDER BY slot_date,slot_time,original_appointment_id'''
     else:
-        sql='''SELECT a.appointment_id AS id,a.patient_name AS name,s.exam_id,s.slot_date AS date,s.slot_time AS time,a.created_at FROM appointments a JOIN slots s ON s.slot_id=a.slot_id ORDER BY s.slot_date,s.slot_time,a.appointment_id'''
+        sql='''SELECT a.appointment_id AS id,a.patient_name AS name,s.exam_id,s.slot_date AS date,s.slot_time AS time,a.created_at,a.slot_id,er.duration_minutes FROM appointments a JOIN slots s ON s.slot_id=a.slot_id LEFT JOIN exam_requirements er ON er.exam_id=s.exam_id ORDER BY s.slot_date,s.slot_time,a.appointment_id'''
     result=[]
     for raw in conn.execute(sql):
         r=dict(raw); label=labels.get(r['exam_id'],{'exam':r['exam_id'],'modality':''})
         r.update(exam=label['exam'],type=normalize_modality(label['modality'],label['exam']),status='Annulé' if cancelled else 'Confirmé')
+        if not cancelled: attendance.enrich(conn,r)
         result.append(r)
     return result
 
@@ -163,6 +164,22 @@ def dashboard(token=Depends(require_staff)):
             conn.execute('BEGIN')
             rows=fetch_rows(conn,labels); cancels=fetch_rows(conn,labels,True)
             closure=conn.execute('SELECT closure_date,reason FROM center_closures WHERE closure_date>=? ORDER BY closure_date LIMIT 1',(start,)).fetchone()
-        future=[r for r in rows if r['date']>=start]
-        return {'today':start,'today_count':sum(r['date']==start for r in rows),'total':len(rows),'cancellations':len(cancels),'catalogue_count':len(labels),'week':[{'date':str(d+timedelta(days=i)),'count':sum(r['date']==str(d+timedelta(days=i)) for r in rows)} for i in range(7)],'modalities':dict(Counter(r['type'] for r in rows)),'upcoming':future[:5],'closure':dict(closure) if closure else None}
+        future=[r for r in rows if r['status']=='Confirmé' and r['date']>=start]
+        return {'today':start,'today_count':sum(r['date']==start for r in rows),'total':len(rows),'cancellations':len(cancels),'catalogue_count':len(labels),'week':[{'date':str(d+timedelta(days=i)),'count':sum(r['date']==str(d+timedelta(days=i)) for r in rows)} for i in range(7)],'modalities':dict(Counter(r['type'] for r in rows)),'status_counts':dict(Counter(r['status'] for r in rows)), 'upcoming':future[:5],'closure':dict(closure) if closure else None}
     except sqlite3.Error as e: raise HTTPException(503,'Tableau de bord indisponible.') from e
+
+
+class AttendanceChange(BaseModel):
+    slot_id: int = Field(gt=0)
+    version: int = Field(ge=0)
+    status: str = Field(max_length=40)
+
+@api.post('/api/staff/appointments/{appointment_id}/status')
+def change_attendance(appointment_id: int, body: AttendanceChange, token=Depends(require_staff)):
+    try:
+        return attendance.update(base.ROOT/'data'/'database'/'medcall.db', appointment_id,
+                                 body.slot_id, body.version, body.status)
+    except attendance.StatusError as exc:
+        raise HTTPException(exc.code, exc.message) from exc
+    except sqlite3.Error as exc:
+        raise HTTPException(503,'Modification indisponible.') from exc

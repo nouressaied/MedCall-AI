@@ -1,0 +1,46 @@
+{
+  "total": 20,
+  "technical_success": 20,
+  "technical_failures": 0,
+  "stt_accepted": 20,
+  "llm_calls": 7,
+  "llm_blocked": 0,
+  "budget_violations": 0,
+  "transferred": 4,
+  "transfer_offered": 4,
+  "stt_load_seconds": 6.837321400060318,
+  "wp5_load_seconds": 9.890735199907795,
+  "mean_processing_seconds": 3.4726979100028985,
+  "median_processing_seconds": 1.8050633500679396,
+  "p95_processing_seconds": 4.640932300011627,
+  "under_5_seconds": 19,
+  "mean_wall_seconds": 3.477647280000383,
+  "functional_evaluation": "MANUAL_REVIEW_REQUIRED",
+  "database_mode": "QUERY_ONLY",
+  "limitations": [
+    "Single recorded speaker.",
+    "Reused single-turn audio corpus.",
+    "SQLite query-only benchmark.",
+    "No live booking or cancellation.",
+    "Model warmup excluded from per-turn latency.",
+    "No HTTP or browser playback latency.",
+    "Technical success is not functional correctness."
+  ],
+  "tts_engine": "Piper fr_FR-siwis-medium",
+  "tts_mode": "persistent",
+  "piper_warmup_seconds": 1.9219610000727698,
+  "configuration": {
+    "MEDCALL_TTS_ENGINE": "piper",
+    "MEDCALL_BOOKING_FAST_PATH": "1",
+    "MEDCALL_CONVERSATION_V4": "1",
+    "MEDCALL_WP2_WP3_CANDIDATE": "1"
+  },
+  "component_mean_seconds": {
+    "stt_seconds": 1.4007568049943075,
+    "agent_seconds": 1.7030963999975939,
+    "tts_seconds": 0.36884470501099714,
+    "tts_wall_seconds": 0.37269415499758907
+  },
+  "wall_under_5_seconds": 19,
+  "wall_p95_seconds": 4.646770099992864
+}

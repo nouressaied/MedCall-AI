@@ -1,0 +1,38 @@
+[
+  {
+    "configuration": "CPU_INT8",
+    "audio_count": 40,
+    "load_seconds": 3.1114,
+    "wer_percent": 3.95,
+    "cer_percent": 1.56,
+    "exact_percent": 80.0,
+    "accepted": 40,
+    "mean_latency": 4.6783,
+    "median_latency": 4.6659,
+    "p95_latency": 5.0589
+  },
+  {
+    "configuration": "GPU_INT8_FLOAT16",
+    "audio_count": 40,
+    "load_seconds": 3.3892,
+    "wer_percent": 4.26,
+    "cer_percent": 1.61,
+    "exact_percent": 77.5,
+    "accepted": 40,
+    "mean_latency": 0.4655,
+    "median_latency": 0.464,
+    "p95_latency": 0.5496
+  },
+  {
+    "configuration": "GPU_FLOAT16",
+    "audio_count": 40,
+    "load_seconds": 1.5376,
+    "wer_percent": 4.26,
+    "cer_percent": 1.61,
+    "exact_percent": 77.5,
+    "accepted": 40,
+    "mean_latency": 0.492,
+    "median_latency": 0.5001,
+    "p95_latency": 0.5631
+  }
+]

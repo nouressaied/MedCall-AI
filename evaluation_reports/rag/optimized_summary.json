@@ -1,0 +1,98 @@
+[
+  {
+    "model": "llama3.1:8b",
+    "rag": "GENERAL",
+    "total": 5,
+    "mean_seconds": 4.1155,
+    "median_seconds": 4.3172,
+    "llm_calls": 3,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 6.8436,
+    "under_5_seconds": 3,
+    "errors": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "rag": "EXAM",
+    "total": 5,
+    "mean_seconds": 2.6768,
+    "median_seconds": 2.4279,
+    "llm_calls": 4,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 3.3277,
+    "under_5_seconds": 4,
+    "errors": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "rag": "DOCTOR",
+    "total": 5,
+    "mean_seconds": 0.0028,
+    "median_seconds": 0.002,
+    "llm_calls": 0,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": null,
+    "under_5_seconds": 5,
+    "errors": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "rag": "ALL",
+    "total": 15,
+    "mean_seconds": 2.265,
+    "median_seconds": 0.0735,
+    "llm_calls": 7,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 4.8345,
+    "under_5_seconds": 12,
+    "errors": 0
+  },
+  {
+    "model": "qwen2.5:3b",
+    "rag": "GENERAL",
+    "total": 5,
+    "mean_seconds": 1.526,
+    "median_seconds": 0.4972,
+    "llm_calls": 3,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 2.5315,
+    "under_5_seconds": 4,
+    "errors": 0
+  },
+  {
+    "model": "qwen2.5:3b",
+    "rag": "EXAM",
+    "total": 5,
+    "mean_seconds": 0.716,
+    "median_seconds": 0.7154,
+    "llm_calls": 4,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 0.8831,
+    "under_5_seconds": 5,
+    "errors": 0
+  },
+  {
+    "model": "qwen2.5:3b",
+    "rag": "DOCTOR",
+    "total": 5,
+    "mean_seconds": 0.0017,
+    "median_seconds": 0.0014,
+    "llm_calls": 0,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": null,
+    "under_5_seconds": 5,
+    "errors": 0
+  },
+  {
+    "model": "qwen2.5:3b",
+    "rag": "ALL",
+    "total": 15,
+    "mean_seconds": 0.7479,
+    "median_seconds": 0.0473,
+    "llm_calls": 7,
+    "llm_blocked": 0,
+    "mean_llm_path_seconds": 1.5896,
+    "under_5_seconds": 14,
+    "errors": 0
+  }
+]

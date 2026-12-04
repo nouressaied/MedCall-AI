@@ -1,0 +1,141 @@
+{
+  "total": 80,
+  "labels": [
+    "GENERAL_INFO",
+    "EXAM_INFO",
+    "CHECK_AVAILABILITY",
+    "BOOK_APPOINTMENT"
+  ],
+  "neural_only": {
+    "accuracy": 0.925,
+    "precision_macro": 0.933300395256917,
+    "recall_macro": 0.925,
+    "f1_macro": 0.9245605815373257,
+    "confusion_matrix": [
+      [
+        16,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        19,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        19,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        20
+      ]
+    ],
+    "outside_labels": []
+  },
+  "neural_plus_rules": {
+    "accuracy": 0.9875,
+    "precision_macro": 0.9880952380952381,
+    "recall_macro": 0.9875,
+    "f1_macro": 0.9874921826141339,
+    "confusion_matrix": [
+      [
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        19,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        20,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        20
+      ]
+    ],
+    "outside_labels": []
+  },
+  "recovered_cases": [
+    {
+      "id": 2,
+      "text": "Is the imaging center accessible by wheelchair?",
+      "expected": "GENERAL_INFO",
+      "neural": "CHECK_AVAILABILITY",
+      "hybrid": "GENERAL_INFO",
+      "neural_correct": false,
+      "hybrid_correct": true,
+      "changed": true
+    },
+    {
+      "id": 7,
+      "text": "Can I settle the bill using cash?",
+      "expected": "GENERAL_INFO",
+      "neural": "BOOK_APPOINTMENT",
+      "hybrid": "GENERAL_INFO",
+      "neural_correct": false,
+      "hybrid_correct": true,
+      "changed": true
+    },
+    {
+      "id": 9,
+      "text": "Is there a waiting area for accompanying relatives?",
+      "expected": "GENERAL_INFO",
+      "neural": "CHECK_AVAILABILITY",
+      "hybrid": "GENERAL_INFO",
+      "neural_correct": false,
+      "hybrid_correct": true,
+      "changed": true
+    },
+    {
+      "id": 12,
+      "text": "Where exactly is the medical imaging center located?",
+      "expected": "GENERAL_INFO",
+      "neural": "CHECK_AVAILABILITY",
+      "hybrid": "GENERAL_INFO",
+      "neural_correct": false,
+      "hybrid_correct": true,
+      "changed": true
+    },
+    {
+      "id": 52,
+      "text": "Could you verify the schedule for abdominal imaging?",
+      "expected": "CHECK_AVAILABILITY",
+      "neural": "BOOK_APPOINTMENT",
+      "hybrid": "CHECK_AVAILABILITY",
+      "neural_correct": false,
+      "hybrid_correct": true,
+      "changed": true
+    }
+  ],
+  "degraded_cases": [],
+  "changed_cases": 5,
+  "remaining_errors": [
+    {
+      "id": 31,
+      "text": "Why might a doctor request contrast material?",
+      "expected": "EXAM_INFO",
+      "neural": "BOOK_APPOINTMENT",
+      "hybrid": "BOOK_APPOINTMENT",
+      "neural_correct": false,
+      "hybrid_correct": false,
+      "changed": false
+    }
+  ]
+}
